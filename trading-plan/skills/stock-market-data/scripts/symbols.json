@@ -146,6 +146,7 @@
     "PLWTCHN00030": {"name": "WITTCHEN", "symbols": {"xtb": "WTN.PL", "yahoo": "WTN.WA"}},
     "PLZBMZC00019": {"name": "ZREMB", "symbols": {"xtb": "ZRE.PL", "yahoo": "ZRE.WA"}},
     "US84615Q1031": {"name": "SpaceX", "symbols": {"xtb": "SPCX.US", "yahoo": "SPCX"}},
+    "US3168411052": {"name": "Figma", "symbols": {"xtb": "FIG.US", "yahoo": "FIG"}},
     "PLVNTCP00019": {"name": "NIEWIADOW", "symbols": {"xtb": "GNS.PL", "yahoo": "GNS.WA"}},
     "PLSNBIO00013": {"name": "SYN2BIO", "symbols": {"xtb": "S2B.PL", "yahoo": "S2B.WA"}},
     "LU0607203980": {"name": "IMCOMPANY", "symbols": {"xtb": "IMC.PL", "yahoo": "IMC.WA"}}
