@@ -17,8 +17,8 @@ that runs in a retirement account, a taxable brokerage account, or a spreadsheet
 
 ### `trading-plan`
 
-The analysis layer of a trading plan. Four skills — three read **one instrument in isolation**, the
-fourth remembers what you held:
+The analysis layer of a trading plan. Five skills — three read **one instrument in isolation**, the
+fourth remembers what you held, the fifth reads what your open positions have at risk:
 
 | skill | what it does |
 |---|---|
@@ -26,14 +26,17 @@ fourth remembers what you held:
 | `instrument-analysis` | A purely technical read of one instrument from a candle snapshot: trend, momentum, key levels, condition, invalidation, an implied stop, and a 0-10 setup score. Emits a strict ten-line contract with closed vocabularies, so an orchestrator can parse it. |
 | `instrument-research` | Web-sourced company facts, one facet at a time: `events` (earnings, ex-dividend, buybacks, overhang, contested control), `fundamentals`, or `news`. Every date and number carries its source, or is marked `[UNVERIFIED]` — never inferred. A buyback's status names the company report it rests on, and is `[UNVERIFIED]` when a later event is known only from a search summary. |
 | `position-journal` | An append-only log of positions opened and closed, and three folds over it: what you hold, every episode of one name, and how many shares you held on a given date. A state file forgets a position the moment you delete its row — this is what answers *have we owned this before, and when did we leave it*. |
+| `portfolio-risk-monitor` | What the open positions actually have at risk, split inside each position into capital at risk and profit that would be given back, with a hard cap on committed risk and a soft heat signal measured against a weekly capital reading. Validates a proposed stop move before it is recommended — above the current stop, outside the trailing floor, or an exact ex-dividend correction — and derives a trailing level from a swing low you name. Keeps a Ledger of readings for peak and drawdown. |
 
 **What they deliberately do not do:** place orders, connect to a broker, size a position, or tell
 you to buy or sell anything. They take data in and return findings. Every portfolio decision
 belongs to you or to whatever calls them.
 
-`position-journal` is the one skill that holds anything of yours, and it still reads nothing: you
-tell it a fill happened and it records that. The log is a plain JSONL file in your own working
-directory, and it never leaves it.
+`position-journal` and `portfolio-risk-monitor` are the two skills that hold anything of yours, and
+neither reads your accounts: you tell them what happened and they record it. The journal is
+`data/journal.jsonl`, the risk Ledger `data/ledger.jsonl`, and the risk thresholds
+`.claude/risk-config.json` — plain files in your own working directory that never leave it. The
+monitor ships with no thresholds: without your config it stops and names what is missing.
 
 ## Install
 
@@ -63,7 +66,8 @@ RUN_LIVE_SMOKE=1 python3 -m unittest discover -s trading-plan/skills/stock-marke
 ```
 
 The offline suites run in well under a second — `stock-market-data` against frozen fixtures,
-`position-journal` against none at all, since it has no network and no clock. The
+`position-journal` and `portfolio-risk-monitor` against none at all, since they have no network and
+no clock. The
 `stock-market-data` suite covers the importer too: real Stooq exports parsed and pinned, and
 `import_quotes.py` run end to end on a temporary store. The live smoke test
 hits the data provider and is opt-in.
