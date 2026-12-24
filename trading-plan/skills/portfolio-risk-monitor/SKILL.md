@@ -30,8 +30,8 @@ user-invocable: false
     judgment is which swing low it is. Most evenings the honest answer is that there is no move.
   - Ex-dividend windows handled explicitly — the raw measure corrected while the window is open, the
     receivable named in equity.
-  - Thresholds read from the risk document; a breach yields **"no new entries until it clears"**,
-    never an instruction to cut.
+  - Thresholds read from the risk config, the rules behind them from `trading-plan:trading-rules`; a
+    breach yields **"no new entries until it clears"**, never an instruction to cut.
   - NOT locating the structural level, NOT reclassifying anything, NOT placing orders.
 
 ## Run
@@ -135,8 +135,8 @@ governing reading never gets recorded, silently. What-if runs are never logged.
   not refused, because a week-old basis beats no basis.
 - **`drawdown`** — `peak`, `peak_date`, `dd_pct` (negative), and `status`: `within` / `beyond` /
   `no_history`. **This is a reading, not a gate.** What a deep drawdown should trigger is not settled
-  in our rules, so `beyond` blocks nothing here — surface it and let the user decide. `no_history`
-  means the Ledger is empty: not "no drawdown", which would be false comfort.
+  in the rules (`trading-plan:trading-rules`), so `beyond` blocks nothing here — surface it and let
+  the user decide. `no_history` means the Ledger is empty: not "no drawdown", which would be false comfort.
 - **`positions[].market_value`** — what each position is worth at the actual market price. The
   pre-trade exposure limits are read off these, so nothing downstream has to value the book a second
   time.
@@ -189,7 +189,8 @@ Each of these has actually happened.
 
 Read them when the situation calls for it, not on every run:
 
-- **`references/corporate-actions.md`** — when an ex-date is in play for a position: how the stop and
-  the base move, which window distorts which measure, and what happens to equity meanwhile.
-- **`references/measures.md`** — when a number looks wrong, when someone asks why a measure is
-  defined the way it is, or before changing the arithmetic.
+- **`references/corporate-actions.md`** — when an ex-date is in play for a position: what the payload
+  carries for the correction (`dps`, `ex_date`, `ex_window_dps`) and the mistakes it catches.
+- **`trading-plan:trading-rules`** — when a number looks wrong, when someone asks why a measure is
+  defined the way it is, or before changing the arithmetic: the rules and the glossary behind every
+  measure here.

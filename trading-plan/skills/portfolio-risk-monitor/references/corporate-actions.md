@@ -1,32 +1,14 @@
-# Corporate actions and the risk measures
+# Corporate actions in the payload
 
-Read this when an ex-date is in play for a position with a stop.
+Read this when an ex-date is in play for a position with a stop. The rules themselves — why the stop
+and the base come down together, when to correct, how to round, what happens to equity until the
+payout — are in `trading-plan:trading-rules`, *Corporate events*; what an ex-date does to ATR is in
+its *ATR controls distance, not placement*. This file covers only what the payload carries for them.
 
-## The correction
+## The base in the payload
 
-At an ex-dividend the stop comes down by the dividend per share: `new stop = old stop − DPS`. Economic
-risk does not grow — the cash lands in the account, and the structure the stop sits under (lows,
-shelves) drops by the same amount. This is the **only** case in which a stop ever moves away from
-price.
-
-**The base comes down in the same move, not when the dividend is paid.** Between one correction and
-the other, `base − stop` is wider by the DPS, so both committed risk and capital at risk overstate by
-`DPS × qty` — and a position whose stop sat just above its base returns from zero to positive
-committed risk without any purchase. The split point between the two categories wanders, so the same
-position reads as capital at risk one day and given-back profit the next.
-
-In practice: `dps` in the payload is the running total already deducted from the stop. Correct both or
-neither.
-
-## Timing
-
-Default is the close of the last session carrying the right — the window of loosened protection
-should be short. Correcting earlier, intraday, is justified when the mechanical gap alone could hit
-the old stop at the ex-open (waiting then costs more than a few hours of a wider stop), or when there
-will be no platform access at the close.
-
-The right to the dividend is fixed at the close of the last session carrying it. Exiting after the
-ex-date does not forfeit the payment.
+`dps` in a position is the running total already deducted from the stop. The script derives the base
+as `entry − dps`, so the stop and the base move in the same run. Correct both or neither.
 
 ## Proposing the correction
 
@@ -51,10 +33,6 @@ Two failure modes this closes, both of which look reasonable one step at a time:
 - **The double correction.** The same ex-date read off a carry-forward two evenings running takes the
   stop down twice. Each step passes the invariant on its own; only the date refuses the second.
 
-If the price grid will not take the exact level, round **toward** price. This is the only place in the
-ruleset where a stop may move away from price, so a generous rounding is added risk wearing the
-clothes of a mandated operation.
-
 Discharge it as **one edit of two fields** in `portfolio.md`: the new `current_stop`, and `dps` raised
 by the DPS. `entry` never changes — it stays the price actually paid, and the base is derived.
 
@@ -71,24 +49,8 @@ the dividend from heat alone would break it.
 **Window B — from the first close after the ex-date.** Heat is correct and needs no correction: the
 dividend receivable is safe whatever the stop does. Drop `ex_window_dps`.
 
-## What the correction does not cover
+## What the payload does not carry
 
-**Equity, between the ex-date and the payment — measured, and deliberately left alone.** The price has
-already fallen, the cash has not arrived, and a receivable is neither a position nor cash, so the
-broker's equity understates by `DPS × qty` and every limit denominated in currency understates with
-it. The effect was measured rather than assumed: a receivable of about 1% of equity, under a 6% cap,
-moves the hard cap by **about 0.06% of equity — about 1% of the cap itself**. For that to change a
-verdict, committed risk would have to sit within that sliver of the cap, during a window of about three
-days, once per dividend — below the broker-vs-provider valuation gap the strategy already accepts as
-un-reconciled. **So no correction is applied and none should be added.**
-
-**Return condition:** it stops being negligible if committed risk starts routinely sitting near the
-cap, or on a dividend large against equity — one several times that size is a different order of
-magnitude. Either of those, and this gets measured again rather than assumed either way.
-
-**The ATR window.** Provider candles are unadjusted, so an ex-date inside the ATR lookback feeds the
-mechanical gap into True Range as volatility that never happened, inflating the ATR — and with it the
-trailing floor, in the loose direction. Check the window before trusting a floor verdict.
-
-**A multiple measured across the cut.** After the stop has been corrected, compare `stop + DPS` to the
-pre-ex price. Comparing the corrected stop to the pre-ex price overstates the ATR multiple.
+Equity between the ex-date and the payout is passed as the broker reports it — `session_capital` is
+never corrected for the receivable. An ATR distorted by an ex-date inside its window comes in as the
+market-data layer computed it; checking the window is the caller's job. Both are settled in the rules.

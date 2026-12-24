@@ -115,8 +115,9 @@ Every one of these cost us something real. None is theoretical.
   indistinguishable from *we never held this*. That is exactly the answer that put a stopped-out name
   back on the watchlist. Pass `--journal` whenever the working directory is not certain.
 - **A partial close is recorded, and the episode continues.** A holding scaled out of months before
-  the doctrine banned scaling out is still a thing that happened. The log holds facts; whether scaling out is allowed is
-  the risk doctrine's call, in the flow that decides — not a refusal here. Only `qty` above the
+  the rules banned scaling out is still a thing that happened. The log holds facts; whether scaling out
+  is allowed is the call of the risk rules (`trading-plan:trading-rules`), in the flow that decides —
+  not a refusal here. Only `qty` above the
   balance is refused.
 - **Compare quantities with a tolerance, never `==`.** A fractional ETF bought in three tranches —
   say 4.1111, 3.2222 and 2.3333 — does not sum to `9.6666` on the last bit.

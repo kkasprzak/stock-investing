@@ -286,7 +286,7 @@ def governing_capital_of(history, as_of=None):
 
 def drawdown(history, capital, threshold_pct):
     """Peak and drawdown from the Ledger plus today's reading. Reported, never enforced: what a deep
-    drawdown should trigger is not settled in our rules, so this states the fact and stops there."""
+    drawdown should trigger is not settled in the rules (trading-plan:trading-rules), so this states the fact and stops there."""
     latest = {}
     for e in history:                      # append-only file, but one point of history per date
         latest[e["as_of"]] = e["capital"]

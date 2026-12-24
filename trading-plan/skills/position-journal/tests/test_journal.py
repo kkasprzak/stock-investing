@@ -64,7 +64,7 @@ class TestWrite(JournalCase):
         self.given(opened("2024-02-05", "NOVA.PL", 12, 100.00))
         # Act — buying more of the same name
         payload, code = journal.write(self.path, opened("2024-03-14", "NOVA.PL", 8, 110.00))
-        # Assert — legal; the doctrine gate on add-ons lives in sizing, not here
+        # Assert — legal; the rules' gate on add-ons lives in sizing, not here
         self.assertTrue(payload["written"])
         self.assertEqual(code, 0)
 
@@ -112,7 +112,7 @@ class TestWrite(JournalCase):
         self.assertEqual(code, 1)
 
     def test_a_partial_close_is_recorded_because_the_log_holds_facts_not_verdicts(self):
-        # Scaling out can predate the doctrine that bans it. Whether it should have happened
+        # Scaling out can predate the rule that bans it. Whether it should have happened
         # is the deciding flow's business; that it happened is this file's.
         self.given(opened("2024-04-02", "ACME.PL", 80, 25.00))
         payload, code = journal.write(self.path, closed("2024-04-19", "ACME.PL", 40, 22.50))

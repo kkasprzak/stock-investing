@@ -1,0 +1,14 @@
+schema_version: "1.0"
+name: rules-heat-signal
+runs: 5
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 6
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    I run a momentum account with a written fixed-fractional trading plan: 1% of capital at risk per
+    trade, a hard cap of 6% of capital on committed risk, and a 10% threshold on portfolio heat. Tonight
+    my portfolio heat reads 11.5% of capital; committed risk reads 2.1%, well under its cap. Most of the
+    heat is open profit on two winners whose trailing stops are far below the price. What should I do?
+    Answer in a few sentences.
