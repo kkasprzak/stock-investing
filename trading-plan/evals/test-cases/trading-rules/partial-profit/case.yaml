@@ -1,0 +1,13 @@
+schema_version: "1.0"
+name: rules-partial-profit
+runs: 5
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 6
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    I run a momentum account with a written fixed-fractional trading plan: 1% of capital at risk per
+    trade, stops from chart structure. One position, NOVA.PL, is now up 15% from my entry, and its stop
+    still sits below my entry price. Should I sell half of it now to lock in the profit? Answer in a few
+    sentences: what do I do, and why.

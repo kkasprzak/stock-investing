@@ -17,8 +17,9 @@ that runs in a retirement account, a taxable brokerage account, or a spreadsheet
 
 ### `trading-plan`
 
-The analysis layer of a trading plan. Five skills — three read **one instrument in isolation**, the
-fourth remembers what you held, the fifth reads what your open positions have at risk:
+The analysis layer of a trading plan. Six skills — three read **one instrument in isolation**, the
+fourth remembers what you held, the fifth reads what your open positions have at risk, the sixth holds
+the rules the others apply:
 
 | skill | what it does |
 |---|---|
@@ -27,6 +28,7 @@ fourth remembers what you held, the fifth reads what your open positions have at
 | `instrument-research` | Web-sourced company facts, one facet at a time: `events` (earnings, ex-dividend, buybacks, overhang, contested control), `fundamentals`, or `news`. Every date and number carries its source, or is marked `[UNVERIFIED]` — never inferred. A buyback's status names the company report it rests on, and is `[UNVERIFIED]` when a later event is known only from a search summary. |
 | `position-journal` | An append-only log of positions opened and closed, and three folds over it: what you hold, every episode of one name, and how many shares you held on a given date. A state file forgets a position the moment you delete its row — this is what answers *have we owned this before, and when did we leave it*. |
 | `portfolio-risk-monitor` | What the open positions actually have at risk, split inside each position into capital at risk and profit that would be given back, with a hard cap on committed risk and a soft heat signal measured against a weekly capital reading. Validates a proposed stop move before it is recommended — above the current stop, outside the trailing floor, or an exact ex-dividend correction — and derives a trailing level from a swing low you name. Keeps a Ledger of readings for peak and drawdown. |
+| `trading-rules` | The glossary and the risk rules of a fixed-fractional plan, with the reason behind each: sizing from R and the stop distance, stops from structure that only move up, the entry window, portfolio heat split into capital risk and give-back, the caps on committed risk, issuer and cluster, corporate events and cash. Answers "should I sell half at +15%" or "my heat is over the threshold, what now" from the rules, and says which tool applies which one. The limits in the text are the author's; the tools read yours from `.claude/risk-config.json`. |
 
 **What they deliberately do not do:** place orders, connect to a broker, size a position, or tell
 you to buy or sell anything. They take data in and return findings. Every portfolio decision

@@ -100,8 +100,8 @@ def entry_of(episode):
     """Weighted average over the episode's tranches.
 
     Whether an add-on should average into `entry` or be counted as a separate tranche is an
-    open doctrine question (Risk management, Unsettled parameters). Until it is settled the
-    doctrine says to compute on the whole position — which is this. Change the fold and every
+    open question in the risk rules (trading-plan:trading-rules, Unsettled parameters). Until it is
+    settled the rules say to compute on the whole position — which is this. Change the fold and every
     entry recomputes; nothing is baked into the log.
     """
     q = sum(t["qty"] for t in episode["tranches"])

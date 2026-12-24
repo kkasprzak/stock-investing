@@ -1,7 +1,7 @@
 {
   "name": "trading-plan",
-  "description": "The analysis layer of a trading plan: delayed D1/W1/MN candles and Wilder ATR from a shared ISIN-backed symbol map, a strict-contract technical read of one instrument, a neutral company-fact fetcher (events, fundamentals, news), an append-only journal of positions opened and closed, and a risk read of the open book that validates a stop move before it is made. Returns facts, not recommendations.",
-  "version": "0.9.0",
+  "description": "The analysis layer of a trading plan: delayed D1/W1/MN candles and Wilder ATR from a shared ISIN-backed symbol map, a strict-contract technical read of one instrument, a neutral company-fact fetcher (events, fundamentals, news), an append-only journal of positions opened and closed, a risk read of the open book that validates a stop move before it is made, and the glossary and risk rules those tools apply. Returns facts, not recommendations.",
+  "version": "0.10.0",
   "author": {
     "name": "Karol Kasprzak"
   }
