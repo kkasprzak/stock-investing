@@ -17,9 +17,9 @@ that runs in a retirement account, a taxable brokerage account, or a spreadsheet
 
 ### `trading-plan`
 
-The analysis layer of a trading plan. Six skills — three read **one instrument in isolation**, the
-fourth remembers what you held, the fifth reads what your open positions have at risk, the sixth holds
-the rules the others apply:
+The analysis layer of a trading plan. Seven skills — three read **one instrument in isolation**, the
+fourth remembers what you held, the fifth reads what your open positions have at risk, the sixth sizes
+a new position before it is opened, the seventh holds the rules the others apply:
 
 | skill | what it does |
 |---|---|
@@ -28,9 +28,10 @@ the rules the others apply:
 | `instrument-research` | Web-sourced company facts, one facet at a time: `events` (earnings, ex-dividend, buybacks, overhang, contested control), `fundamentals`, or `news`. Every date and number carries its source, or is marked `[UNVERIFIED]` — never inferred. A buyback's status names the company report it rests on, and is `[UNVERIFIED]` when a later event is known only from a search summary. |
 | `position-journal` | An append-only log of positions opened and closed, and three folds over it: what you hold, every episode of one name, and how many shares you held on a given date. A state file forgets a position the moment you delete its row — this is what answers *have we owned this before, and when did we leave it*. |
 | `portfolio-risk-monitor` | What the open positions actually have at risk, split inside each position into capital at risk and profit that would be given back, with a hard cap on committed risk and a soft heat signal measured against a weekly capital reading. Validates a proposed stop move before it is recommended — above the current stop, outside the trailing floor, or an exact ex-dividend correction — and derives a trailing level from a swing low you name. Keeps a Ledger of readings for peak and drawdown. |
+| `position-sizing` | Turns a stop you have already planned into a share count and a pre-trade verdict. Sizes from R at the ceiling of the entry window, so any fill inside it stays within 1R, then cuts by whichever limit binds first — per-issuer concentration, cluster exposure, cash — and names it. Derives the entry window from the highest of three floors (round-trip cost, ATR noise band, trigger), and blocks the entry when it would breach the cap on committed risk. Never chooses the stop and never sizes an add-on. |
 | `trading-rules` | The glossary and the risk rules of a fixed-fractional plan, with the reason behind each: sizing from R and the stop distance, stops from structure that only move up, the entry window, portfolio heat split into capital risk and give-back, the caps on committed risk, issuer and cluster, corporate events and cash. Answers "should I sell half at +15%" or "my heat is over the threshold, what now" from the rules, and says which tool applies which one. The limits in the text are the author's; the tools read yours from `.claude/risk-config.json`. |
 
-**What they deliberately do not do:** place orders, connect to a broker, size a position, or tell
+**What they deliberately do not do:** place orders, connect to a broker, choose a stop, or tell
 you to buy or sell anything. They take data in and return findings. Every portfolio decision
 belongs to you or to whatever calls them.
 
@@ -38,7 +39,8 @@ belongs to you or to whatever calls them.
 neither reads your accounts: you tell them what happened and they record it. The journal is
 `data/journal.jsonl`, the risk Ledger `data/ledger.jsonl`, and the risk thresholds
 `.claude/risk-config.json` — plain files in your own working directory that never leave it. The
-monitor ships with no thresholds: without your config it stops and names what is missing.
+monitor and `position-sizing` share that config and ship with no thresholds: without it they stop and
+name what is missing.
 
 ## Install
 

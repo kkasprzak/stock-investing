@@ -3,12 +3,12 @@
   "owner": {
     "name": "Karol Kasprzak"
   },
-  "description": "Skills for reading a stock before you buy it and remembering what you held: fresh delayed candles with Wilder ATR, a strict-contract technical read of one instrument, sourced company facts, a journal of positions opened and closed, a risk read that validates a stop move, and the risk rules behind it. Returns findings, never orders. Not investment advice.",
+  "description": "Skills for reading a stock before you buy it and remembering what you held: fresh delayed candles with Wilder ATR, a strict-contract technical read of one instrument, sourced company facts, a journal of positions opened and closed, a risk read that validates a stop move, position sizing before an entry, and the risk rules behind it. Returns findings, never orders. Not investment advice.",
   "plugins": [
     {
       "name": "trading-plan",
       "source": "./trading-plan",
-      "description": "Skills for reading a stock before you buy it and remembering what you held: fresh delayed OHLC candles with Wilder ATR, an isolated per-instrument technical read, web-sourced company facts, an append-only position journal, portfolio risk with stop-move validation, and the glossary and risk rules they apply. Returns findings, never orders."
+      "description": "Skills for reading a stock before you buy it and remembering what you held: fresh delayed OHLC candles with Wilder ATR, an isolated per-instrument technical read, web-sourced company facts, an append-only position journal, portfolio risk with stop-move validation, pre-trade position sizing, and the glossary and risk rules they apply. Returns findings, never orders."
     }
   ]
 }
