@@ -77,6 +77,7 @@ fields ending in `_pln` carry that currency whatever it is.
 {
   "governing_capital": 20000.00,
   "cash": 8000.00,
+  "reserve": 0,
   "committed_risk_pln": 300.00,
   "holdings": [{"symbol": "VOLT.PL", "market_value": 3000.00}],
   "candidate": {"symbol": "KITE.PL", "stop": 40.00, "atr": 1.00,
@@ -87,7 +88,8 @@ fields ending in `_pln` carry that currency whatever it is.
 | field | source |
 | --- | --- |
 | `governing_capital` | the weekly capital reading that governs — from `portfolio-risk-monitor`'s Ledger block, never a fresh one |
-| `cash` | free cash from the broker read |
+| `cash` | **all** free cash from the broker read, the reserve included — do not subtract it |
+| `reserve` | `account.reserve` from `portfolio-risk-monitor`'s output; `0` when there is none |
 | `committed_risk_pln` | `portfolio-risk-monitor`'s aggregate — copied, never recomputed |
 | `holdings` | **every** open position with its `market_value`, stopless ones included. For a position the monitor measured, its `market_value`; for one it lists under `excluded` (no stop) or `incomplete` (a number missing), the monitor gives no value — take `qty × price` from the same payload you built for the monitor. Leaving one out understates its cluster and hides an add-on |
 | `stop` | the level already decided from structure — this skill never chooses it |
@@ -96,8 +98,10 @@ fields ending in `_pln` carry that currency whatever it is.
 | `spread_pln` | bid/ask spread, read at decision time; absent, the cost floor and the cost reading are reported absent |
 | `is_fund` | a basket is not a single issuer, so the per-issuer cap does not apply |
 
-`committed_risk_pln` and `holdings` are **required**. An empty `holdings` list is a statement; an
-omitted one is a gap, and defaulting either would let a limit pass without being tested.
+`reserve`, `committed_risk_pln` and `holdings` are **required**. `0` and an empty `holdings` list are
+statements; an omitted field is a gap, and defaulting it would let a limit pass without being tested.
+The cash limit is measured on `cash − reserve` (`cash_in_play` in the result). If the user wants to
+use money from the reserve, record the release first (`portfolio-risk-monitor`), then size.
 
 ## Reading the result
 

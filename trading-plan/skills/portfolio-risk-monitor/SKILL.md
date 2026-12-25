@@ -73,7 +73,7 @@ Where each number comes from:
 | `stop` | the **live** pending stop from the account read — on drift the risk is the level in the market, not ours |
 | `price` | last **closed** close from the market-data layer, never a forming candle |
 | `atr` | Wilder ATR on that same interval, from the market-data layer — **never computed here** |
-| `session_capital` | this session's equity from the broker read — positions incl. stopless, plus cash |
+| `session_capital` | the value of the **whole account** from the broker read — positions incl. stopless, plus all cash. **Never subtract the reserve yourself**: the script does it from the Ledger, and doing it twice understates everything |
 | `ex_window_dps` | only while a stop has been cut for an ex-date the price has not reached yet |
 | `as_of` | the session date being evaluated — the date of the closed candle you are reading |
 | `proposals` | the stop moves you are considering, before you recommend them |
@@ -95,11 +95,11 @@ both, the move is refused.
 
 The only memory this skill has: one line per recorded run in `data/ledger.jsonl`, resolved from the working directory
 (`--ledger FILE` overrides)
-— date, kind of reading, capital, committed risk, heat. Account history, so it belongs in the repo
-as kept state; it is not a cache.
+— date, kind of reading, capital (the whole account), committed risk, heat — and one line per
+decision about the reserve. Account history, so it belongs in the repo as kept state; it is not a cache.
 
 It carries **both readings of capital**. Every limit is measured against the **governing capital** —
-the latest entry marked `reading: "weekly"` — which the script resolves from the Ledger itself, so no
+the money in play at the latest entry marked `reading: "weekly"` — which the script resolves from the Ledger itself, so no
 caller can hand in the wrong number. The payload's `session_capital` is today's reading and feeds only
 the drawdown and what gets written back. Frozen for decisions, fresh for measurement.
 
@@ -109,6 +109,34 @@ measuring limits against whatever was read today.
 Reading is free; **writing is opt-in and names its kind — `--log weekly` or `--log daily`.** A bare
 `--log` is refused: the script cannot tell which flow called it, and guessing `daily` would mean the
 governing reading never gets recorded, silently. What-if runs are never logged.
+
+## The reserve
+
+Money on the account that is not in play: paid in, and waiting for the user to put it to work. It
+counts neither toward the limits nor toward peak and drawdown (*Cash* in `trading-plan:trading-rules`).
+
+```
+python3 ${CLAUDE_SKILL_DIR}/scripts/reserve.py deposit --amount N --date YYYY-MM-DD
+python3 ${CLAUDE_SKILL_DIR}/scripts/reserve.py release --amount N --date YYYY-MM-DD
+python3 ${CLAUDE_SKILL_DIR}/scripts/reserve.py show
+```
+
+**Record only on the user's decision** — never infer a deposit from a jump in the account value, and
+never release to make a position fit.
+
+- **`deposit`** — new money goes to the reserve. Its date is the date of the first reading that shows
+  the money, so it can be recorded late without changing any result.
+- **`release`** — money moves from the reserve into play. Limits rise at once; the drawdown in percent
+  does not move, because the peak rises by the same factor as the money in play.
+- There is no move back from play into the reserve. Proceeds of a sale stay in play.
+
+**A wrong entry** (a mistyped amount, a wrong date): remove that reserve line from the Ledger file and
+record it correctly — only on the user's explicit instruction. Readings are never edited, and a release
+is not a way to correct a mistake. The same holds for two real payments of one amount on one date,
+which the script takes for one: replace the line with a single entry carrying their sum.
+
+The script refuses an amount that is not positive and a release larger than the reserve. The same
+entry twice is `already recorded`, not an error. `--ledger FILE` overrides, as for `risk.py`.
 
 ## Reading the result
 
@@ -127,7 +155,9 @@ governing reading never gets recorded, silently. What-if runs are never logged.
   stop and the base down together and leaves it alone; anything else grows it. `unverified` means a
   hard rule could not be tested — no ATR for the floor, or no `ex_date` for a correction. It is not a
   green light.
-- **`ledger`** — facts about the file, no verdict: `entries`, `last_as_of`, `gap_days` and the
+- **`account`** — `account_value` (the whole account), `reserve`, and `in_play`, their difference.
+  `governing_capital`, `drawdown.equity` and every percentage are in-play money.
+- **`ledger`** — facts about the file, no verdict (readings only, reserve entries not counted): `entries`, `last_as_of`, `gap_days` and the
   `governing_capital` in force with its `age_days` and `stale` flag. There is no trading calendar
   here, so a Monday always sits three calendar days after a Friday with nothing missed — read
   `gap_days` accordingly; more than a weekend means an evening was skipped, and a Peak computed from
@@ -174,7 +204,7 @@ Each of these has actually happened.
   means the stop should already have filled, not that the position is safe. The report names it in
   `anomalies` rather than leaving a calm-looking zero.
 - **Passive and observational positions are capital, not risk.** They are excluded from every risk
-  measure and included in `capital` on purpose — dropping them from capital instead would inflate
+  measure and included in `capital` on purpose (the reserve is not: it is not at work) — dropping them from capital instead would inflate
   every percentage in the report.
 - **A forming candle distorts the price and the ATR at once.** Use the last closed candle; the data
   layer flags which is which.

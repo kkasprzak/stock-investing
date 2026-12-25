@@ -34,13 +34,13 @@ pushes the stop into the noise, on a quiet one it wastes room. Do not use it.
 ```
 R          = risk per trade = 1% of capital
 shares     = R / (entry − stop)
-capital    = equity of the whole account = market value of all positions + cash
+capital    = money in play = market value of all positions + cash − reserve
 price      = last completed D1 close from the data provider; never a candle in progress
 ```
 
 Size is a **result**, not a choice. First the stop from structure, then the number of shares.
 
-**`capital` is the equity of the whole account, read once a week**.
+**`capital` is the money in play, read once a week** — the whole account less the reserve (*Cash*).
 All positions count in, including those without a stop (passive, observational): they do not count
 toward heat, but they are capital that absorbs losses. Market valuation, so unrealized profit and loss
 enter the base — after a drawdown you bet less, after gains more. The reading from the weekly review
@@ -50,8 +50,9 @@ revisiting:** when the passive part grows enough that the cash available to mome
 **position** implied by R computed off the whole — not R itself, because a position weighs
 `R / distance`, i.e. more than ten times as much.
 
-**Where each number comes from.** `capital` we take **from the account** — the broker reports it in
-the account currency, with foreign positions already converted. Instrument prices the other way round, **from the data
+**Where each number comes from.** The account value we take **from the account** — the broker reports it
+in the account currency, with foreign positions already converted — and `capital` is that value less the
+reserve. Instrument prices the other way round, **from the data
 provider**, because they are meant to be reproducible later and consistent with the series from which
 we compute ATR. A divergence between the two valuations on the order of 0.2-0.4% is **accepted and not
 reconciled** — it decides no threshold.
@@ -404,8 +405,10 @@ objection that settled the rejection of the monthly circuit breaker. A mandatory
 position with a target weight, exactly what the paragraph above forbids.
 
 **Contribution and deployment are two separate decisions.** A contribution to the account does not
-wait for a setup. The contribution deadline, if the account has one, is the user's setting, not a rule
-here.
+wait for a setup: it goes into the **reserve**, which counts toward no limit, nor toward the peak or the
+drawdown. Moving money from the reserve into play is the user's decision, taken apart from the deposit —
+release first, size the position after. Proceeds of a sale stay in play. The contribution deadline, if
+the account has one, is the user's setting, not a rule here.
 
 **Carry is noise, not a criterion:** interest earned on free cash does not drive the decision.
 
