@@ -39,7 +39,7 @@ skill requires its own keys. A missing file or key raises `ConfigError` naming t
 and then you **ask the user** (AskUserQuestion) — never supply a limit yourself, a limit nobody
 decided is not a limit.
 
-The keys this skill requires, with made-up values:
+The keys this skill requires, with the values written in `trading-plan:trading-rules` and a made-up cluster:
 
 ```json
 {
@@ -61,7 +61,7 @@ The keys this skill requires, with made-up values:
 | `cluster_cap_pct` | most of capital a cluster of correlated names may take together, at market value |
 | `atr_band` | `[lower, upper]` in ATR: the upper edge is the window's ceiling above the stop, the lower edge its noise floor |
 | `entry_cost_cap_r` | the round-trip cost, in R, above which the spread sets the window's floor |
-| `clusters` | named groups of symbols that move together. **Required even when empty** — `{}` says "no clusters", an absent key says nothing |
+| `clusters` | named groups of symbols that move together. **Required even when empty** — `{}` says "no clusters", an absent key says nothing. Put a symbol in one cluster only: a name is checked against the first cluster that lists it |
 
 ## Run
 
@@ -89,7 +89,7 @@ fields ending in `_pln` carry that currency whatever it is.
 | `governing_capital` | the weekly capital reading that governs — from `portfolio-risk-monitor`'s Ledger block, never a fresh one |
 | `cash` | free cash from the broker read |
 | `committed_risk_pln` | `portfolio-risk-monitor`'s aggregate — copied, never recomputed |
-| `holdings` | each open position's `market_value`, also from the monitor |
+| `holdings` | **every** open position with its `market_value`, stopless ones included. For a position the monitor measured, its `market_value`; for one it lists under `excluded` (no stop) or `incomplete` (a number missing), the monitor gives no value — take `qty × price` from the same payload you built for the monitor. Leaving one out understates its cluster and hides an add-on |
 | `stop` | the level already decided from structure — this skill never chooses it |
 | `atr` | Wilder ATR from `stock-market-data`, same interval as the setup — it places the window, so without it there is no size |
 | `trigger` | the level the setup waits for, if it has one; it floors the window. Absent, that floor is reported absent |
@@ -130,7 +130,7 @@ omitted one is a gap, and defaulting either would let a limit pass without being
 ## This skill never
 
 - chooses the stop, or judges whether the setup is any good;
-- values the book a second time — market values come from `portfolio-risk-monitor`;
+- values the book a second time — market values come from `portfolio-risk-monitor`, or, for a position it did not measure, from the quantity and price you already passed it;
 - places or modifies an order.
 
 ## Gotchas

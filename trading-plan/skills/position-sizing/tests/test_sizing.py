@@ -111,8 +111,7 @@ class TestSize(unittest.TestCase):
 
     def test_a_cluster_already_over_its_cap_is_no_size_not_a_negative_position(self):
         # Arrange — the cap was breached before this candidate existed, by a held position
-        # appreciating. Every other limit measures a ceiling and cannot go below zero; cluster
-        # headroom is the one that measures what is *left*, so it is the one that can be spent.
+        # appreciating. Cluster headroom measures what is *left*, so it can already be spent.
         over = [{"symbol": "VOLT.PL", "market_value": 5000.0},
                 {"symbol": "GRID.PL", "market_value": 3600.0}]   # 8 600 against an 8 000 cap
         out = sizing.size(payload(holdings=over, candidate={"symbol": "WATT.PL"}), CONFIG)
@@ -129,6 +128,19 @@ class TestSize(unittest.TestCase):
         self.assertEqual(out["risk_pln"], 0.0)
         self.assertGreaterEqual(out["committed_cap"]["after_pln"],
                                 out["committed_cap"]["before_pln"])
+
+    def test_negative_cash_is_no_size_not_a_negative_position(self):
+        # Arrange — an overdrawn account, and a book already over its 1 200 committed-risk cap. Cash,
+        # like cluster headroom, measures what is left, so it too can be below zero.
+        out = sizing.size(payload(cash=-500.0, committed_risk_pln=1201.0), CONFIG)
+        # Assert — nothing to buy with is a true answer, not an error, and never a negative position
+        self.assertEqual(out["qty"], 0)
+        self.assertEqual(out["binding"], "cash")
+        self.assertEqual(out["risk_pln"], 0.0)
+        self.assertEqual(out["verdict"], "no_size")
+        # Assert — a negative qty would subtract from the aggregate and pass a breached cap
+        self.assertEqual(out["committed_cap"]["after_pln"], out["committed_cap"]["before_pln"])
+        self.assertEqual(out["committed_cap"]["status"], "breach")
 
 
 class TestCommittedCap(unittest.TestCase):

@@ -125,16 +125,17 @@ def size(payload, config):
     # Every limit here is an upper bound on the same quantity, so the smallest one binds and the
     # rest are reported alongside it. Sizing by risk alone is unbounded above: a tight stop buys an
     # arbitrarily large position for the same R.
-    caps = {"risk": math.floor(r_pln / d), "cash": math.floor(payload["cash"] / max_entry)}
+    # Two limits measure what is *left* rather than a ceiling, and both can already be below zero:
+    # cash (an account can be overdrawn) and cluster headroom (a held position appreciating can spend
+    # it before the candidate exists). Both are clamped. floor() on a negative amount rounds away
+    # from zero, and a negative qty carries negative risk that subtracts from the aggregate —
+    # reporting a breached book as having gained headroom.
+    caps = {"risk": math.floor(r_pln / d), "cash": max(0, math.floor(payload["cash"] / max_entry))}
     if not cand.get("is_fund"):        # a basket is not a single issuer
         caps["concentration"] = math.floor(
             config["concentration_cap_pct"] / 100 * capital / max_entry)
     cluster = _cluster(cand["symbol"], payload["holdings"], capital, config)
     if cluster:
-        # Clamped because this is the one limit measuring what is *left* rather than a ceiling, so a
-        # held position appreciating can spend it before the candidate exists. floor() on a negative
-        # headroom rounds away from zero, and a negative qty carries negative risk that subtracts
-        # from the aggregate — reporting a breached book as having gained headroom.
         caps["cluster"] = max(0, math.floor(cluster["headroom_pln"] / max_entry))
     # Ties keep the earlier name in PRIORITY: with two limits allowing the same size, the risk budget
     # is the more informative thing to have produced it.
