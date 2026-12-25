@@ -61,7 +61,7 @@ Each points at the rule that settles it.
 | ex-dividend correction of stop and base together | `portfolio-risk-monitor` validates it; its `references/corporate-actions.md` covers the payload |
 | peak, drawdown and the Ledger | `portfolio-risk-monitor` |
 | positions opened and closed, add-ons averaged into `entry` | `position-journal` records them |
-| sizing, concentration and cluster caps, the entry window, cash | no tool yet — the caller applies them from the rules |
+| sizing, concentration and cluster caps, the entry window, cash | `position-sizing` |
 
 ## This skill never
 
