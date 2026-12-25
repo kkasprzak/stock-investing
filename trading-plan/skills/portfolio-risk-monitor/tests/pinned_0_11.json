@@ -1,0 +1,1798 @@
+{
+ "config": {
+  "risk_per_trade_pct": 1.0,
+  "committed_risk_cap_pct": 6.0,
+  "heat_signal_pct": 10.0,
+  "atr_band": [
+   2.0,
+   3.0
+  ],
+  "trailing_buffer_atr": 0.5,
+  "max_drawdown_pct": 10.0
+ },
+ "scenarios": {
+  "full": {
+   "payload": {
+    "session_capital": 26500.0,
+    "as_of": "2026-06-12",
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0
+     },
+     {
+      "symbol": "BASK.PL",
+      "qty": 12.5,
+      "role": "passive",
+      "stop": null
+     },
+     {
+      "symbol": "TERA.PL",
+      "qty": 10,
+      "entry": 50.0,
+      "stop": 45.0
+     }
+    ],
+    "proposals": [
+     {
+      "symbol": "KITE.PL",
+      "stop": 40.0
+     },
+     {
+      "symbol": "NOVA.PL",
+      "stop": 83.0,
+      "dps": 10.0,
+      "ex_date": "2026-06-15"
+     },
+     {
+      "symbol": "KITE.PL",
+      "anchor": 44.0
+     },
+     {
+      "symbol": "LUNA.PL",
+      "anchor": 25.0
+     },
+     {
+      "symbol": "ORBI.PL",
+      "stop": 1.0
+     },
+     {
+      "symbol": "KITE.PL",
+      "anchor": 44.0,
+      "stop": 41.0
+     }
+    ]
+   },
+   "history": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ],
+   "argv": [],
+   "expected": {
+    "inputs": {
+     "session_capital": 26500.0,
+     "as_of": "2026-06-12",
+     "positions": [
+      {
+       "symbol": "NOVA.PL",
+       "qty": 40,
+       "entry": 90.0,
+       "dps": 5.0,
+       "stop": 88.0,
+       "price": 95.0,
+       "atr": 2.1
+      },
+      {
+       "symbol": "KITE.PL",
+       "qty": 100,
+       "entry": 40.0,
+       "stop": 37.0,
+       "price": 46.0,
+       "atr": 1.0
+      },
+      {
+       "symbol": "LUNA.PL",
+       "qty": 30,
+       "entry": 25.0,
+       "stop": 27.0,
+       "price": 26.0
+      },
+      {
+       "symbol": "BASK.PL",
+       "qty": 12.5,
+       "role": "passive",
+       "stop": null
+      },
+      {
+       "symbol": "TERA.PL",
+       "qty": 10,
+       "entry": 50.0,
+       "stop": 45.0
+      }
+     ],
+     "proposals": [
+      {
+       "symbol": "KITE.PL",
+       "stop": 40.0
+      },
+      {
+       "symbol": "NOVA.PL",
+       "stop": 83.0,
+       "dps": 10.0,
+       "ex_date": "2026-06-15"
+      },
+      {
+       "symbol": "KITE.PL",
+       "anchor": 44.0
+      },
+      {
+       "symbol": "LUNA.PL",
+       "anchor": 25.0
+      },
+      {
+       "symbol": "ORBI.PL",
+       "stop": 1.0
+      },
+      {
+       "symbol": "KITE.PL",
+       "anchor": 44.0,
+       "stop": 41.0
+      }
+     ]
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "heat_signal_pct": 10.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "trailing_buffer_atr": 0.5,
+     "max_drawdown_pct": 10.0
+    },
+    "anomalies": [
+     {
+      "symbol": "LUNA.PL",
+      "kind": "stop_above_market"
+     }
+    ],
+    "governing_capital": 26000.0,
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1,
+      "market_value": 3800.0,
+      "stop_distance": 7.0,
+      "stop_distance_atr": 3.33,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 280.0,
+      "heat": 280.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0,
+      "market_value": 4600.0,
+      "stop_distance": 9.0,
+      "stop_distance_atr": 9.0,
+      "committed": 300.0,
+      "capital_risk": 300.0,
+      "give_back": 600.0,
+      "heat": 900.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0,
+      "market_value": 780.0,
+      "stop_distance": -1.0,
+      "stop_distance_atr": null,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 0.0,
+      "heat": 0.0,
+      "identity_ok": true,
+      "stop_above_market": true
+     }
+    ],
+    "totals": {
+     "committed": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "capital_risk": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "give_back": {
+      "pln": 880.0,
+      "pct": 3.38
+     },
+     "heat": {
+      "pln": 1180.0,
+      "pct": 4.54
+     }
+    },
+    "totals_complete": false,
+    "excluded": [
+     {
+      "symbol": "BASK.PL",
+      "reason": "no stop (role passive)"
+     }
+    ],
+    "incomplete": [
+     {
+      "symbol": "TERA.PL",
+      "missing": [
+       "price"
+      ]
+     }
+    ],
+    "gates": {
+     "committed_cap": {
+      "threshold_pct": 6.0,
+      "reading_pct": 1.15,
+      "headroom_pln": 1260.0,
+      "headroom_r": 4.85,
+      "status": "pass"
+     },
+     "heat_signal": {
+      "threshold_pct": 10.0,
+      "reading_pct": 4.54,
+      "status": "below"
+     }
+    },
+    "drawdown": {
+     "peak": 31000.0,
+     "peak_date": "2026-05-04",
+     "equity": 26500.0,
+     "dd_pct": -14.52,
+     "threshold_pct": 10.0,
+     "status": "beyond"
+    },
+    "ledger": {
+     "entries": 6,
+     "last_as_of": "2026-06-10",
+     "gap_days": 2,
+     "governing_capital": {
+      "capital": 26000.0,
+      "as_of": "2026-05-29",
+      "age_days": 14,
+      "stale": true
+     }
+    },
+    "proposals": [
+     {
+      "symbol": "KITE.PL",
+      "current_stop": 37.0,
+      "proposed_stop": 40.0,
+      "checks": {
+       "risk_not_increased": true,
+       "trailing_floor": {
+        "applies": true,
+        "floor": 44.0,
+        "ok": true
+       },
+       "window": {
+        "applies": false,
+        "ok": null
+       }
+      },
+      "effect": {
+       "committed_before": 300.0,
+       "committed_after": 0.0,
+       "heat_after": 600.0
+      },
+      "verdict": "legal"
+     },
+     {
+      "symbol": "NOVA.PL",
+      "current_stop": 88.0,
+      "proposed_stop": 83.0,
+      "checks": {
+       "risk_not_increased": true,
+       "trailing_floor": {
+        "applies": false,
+        "floor": null,
+        "ok": null
+       },
+       "window": {
+        "applies": true,
+        "ok": true,
+        "ex_date": "2026-06-15",
+        "as_of": "2026-06-12"
+       }
+      },
+      "effect": {
+       "committed_before": 0.0,
+       "committed_after": 0.0,
+       "heat_after": 480.0
+      },
+      "verdict": "legal"
+     },
+     {
+      "symbol": "KITE.PL",
+      "current_stop": 37.0,
+      "proposed_stop": 43.5,
+      "anchor": 44.0,
+      "derived_stop": 43.5,
+      "checks": {
+       "risk_not_increased": true,
+       "trailing_floor": {
+        "applies": true,
+        "floor": 44.0,
+        "ok": true
+       },
+       "window": {
+        "applies": false,
+        "ok": null
+       }
+      },
+      "effect": {
+       "committed_before": 300.0,
+       "committed_after": 0.0,
+       "heat_after": 250.0
+      },
+      "verdict": "legal"
+     },
+     {
+      "symbol": "LUNA.PL",
+      "current_stop": 27.0,
+      "anchor": 25.0,
+      "derived_stop": null,
+      "verdict": "unverified",
+      "reason": "no_atr"
+     },
+     {
+      "symbol": "ORBI.PL",
+      "proposed_stop": 1.0,
+      "verdict": "unknown_position"
+     },
+     {
+      "symbol": "KITE.PL",
+      "anchor": 44.0,
+      "proposed_stop": 41.0,
+      "verdict": "ambiguous_proposal"
+     }
+    ]
+   },
+   "ledger_after": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ]
+  },
+  "undated": {
+   "payload": {
+    "session_capital": 29000.0,
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0
+     },
+     {
+      "symbol": "BASK.PL",
+      "qty": 12.5,
+      "role": "passive",
+      "stop": null
+     },
+     {
+      "symbol": "TERA.PL",
+      "qty": 10,
+      "entry": 50.0,
+      "stop": 45.0
+     }
+    ]
+   },
+   "history": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ],
+   "argv": [],
+   "expected": {
+    "inputs": {
+     "session_capital": 29000.0,
+     "positions": [
+      {
+       "symbol": "NOVA.PL",
+       "qty": 40,
+       "entry": 90.0,
+       "dps": 5.0,
+       "stop": 88.0,
+       "price": 95.0,
+       "atr": 2.1
+      },
+      {
+       "symbol": "KITE.PL",
+       "qty": 100,
+       "entry": 40.0,
+       "stop": 37.0,
+       "price": 46.0,
+       "atr": 1.0
+      },
+      {
+       "symbol": "LUNA.PL",
+       "qty": 30,
+       "entry": 25.0,
+       "stop": 27.0,
+       "price": 26.0
+      },
+      {
+       "symbol": "BASK.PL",
+       "qty": 12.5,
+       "role": "passive",
+       "stop": null
+      },
+      {
+       "symbol": "TERA.PL",
+       "qty": 10,
+       "entry": 50.0,
+       "stop": 45.0
+      }
+     ]
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "heat_signal_pct": 10.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "trailing_buffer_atr": 0.5,
+     "max_drawdown_pct": 10.0
+    },
+    "anomalies": [
+     {
+      "symbol": "LUNA.PL",
+      "kind": "stop_above_market"
+     }
+    ],
+    "governing_capital": 26000.0,
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1,
+      "market_value": 3800.0,
+      "stop_distance": 7.0,
+      "stop_distance_atr": 3.33,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 280.0,
+      "heat": 280.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0,
+      "market_value": 4600.0,
+      "stop_distance": 9.0,
+      "stop_distance_atr": 9.0,
+      "committed": 300.0,
+      "capital_risk": 300.0,
+      "give_back": 600.0,
+      "heat": 900.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0,
+      "market_value": 780.0,
+      "stop_distance": -1.0,
+      "stop_distance_atr": null,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 0.0,
+      "heat": 0.0,
+      "identity_ok": true,
+      "stop_above_market": true
+     }
+    ],
+    "totals": {
+     "committed": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "capital_risk": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "give_back": {
+      "pln": 880.0,
+      "pct": 3.38
+     },
+     "heat": {
+      "pln": 1180.0,
+      "pct": 4.54
+     }
+    },
+    "totals_complete": false,
+    "excluded": [
+     {
+      "symbol": "BASK.PL",
+      "reason": "no stop (role passive)"
+     }
+    ],
+    "incomplete": [
+     {
+      "symbol": "TERA.PL",
+      "missing": [
+       "price"
+      ]
+     }
+    ],
+    "gates": {
+     "committed_cap": {
+      "threshold_pct": 6.0,
+      "reading_pct": 1.15,
+      "headroom_pln": 1260.0,
+      "headroom_r": 4.85,
+      "status": "pass"
+     },
+     "heat_signal": {
+      "threshold_pct": 10.0,
+      "reading_pct": 4.54,
+      "status": "below"
+     }
+    },
+    "drawdown": {
+     "peak": 31000.0,
+     "peak_date": "2026-05-04",
+     "equity": 29000.0,
+     "dd_pct": -6.45,
+     "threshold_pct": 10.0,
+     "status": "within"
+    },
+    "ledger": {
+     "entries": 6,
+     "last_as_of": "2026-06-10",
+     "gap_days": null,
+     "governing_capital": {
+      "capital": 26000.0,
+      "as_of": "2026-05-29",
+      "age_days": null,
+      "stale": false
+     }
+    }
+   },
+   "ledger_after": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ]
+  },
+  "new_high": {
+   "payload": {
+    "session_capital": 40000.0,
+    "as_of": "2026-06-12",
+    "positions": []
+   },
+   "history": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ],
+   "argv": [],
+   "expected": {
+    "inputs": {
+     "session_capital": 40000.0,
+     "as_of": "2026-06-12",
+     "positions": []
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "heat_signal_pct": 10.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "trailing_buffer_atr": 0.5,
+     "max_drawdown_pct": 10.0
+    },
+    "anomalies": [],
+    "governing_capital": 26000.0,
+    "positions": [],
+    "totals": {
+     "committed": {
+      "pln": 0,
+      "pct": 0.0
+     },
+     "capital_risk": {
+      "pln": 0,
+      "pct": 0.0
+     },
+     "give_back": {
+      "pln": 0,
+      "pct": 0.0
+     },
+     "heat": {
+      "pln": 0,
+      "pct": 0.0
+     }
+    },
+    "totals_complete": true,
+    "excluded": [],
+    "incomplete": [],
+    "gates": {
+     "committed_cap": {
+      "threshold_pct": 6.0,
+      "reading_pct": 0.0,
+      "headroom_pln": 1560.0,
+      "headroom_r": 6.0,
+      "status": "pass"
+     },
+     "heat_signal": {
+      "threshold_pct": 10.0,
+      "reading_pct": 0.0,
+      "status": "below"
+     }
+    },
+    "drawdown": {
+     "peak": 40000.0,
+     "peak_date": null,
+     "equity": 40000.0,
+     "dd_pct": 0.0,
+     "threshold_pct": 10.0,
+     "status": "within"
+    },
+    "ledger": {
+     "entries": 6,
+     "last_as_of": "2026-06-10",
+     "gap_days": 2,
+     "governing_capital": {
+      "capital": 26000.0,
+      "as_of": "2026-05-29",
+      "age_days": 14,
+      "stale": true
+     }
+    }
+   },
+   "ledger_after": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ]
+  },
+  "no_session_capital": {
+   "payload": {
+    "as_of": "2026-06-12",
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0
+     },
+     {
+      "symbol": "BASK.PL",
+      "qty": 12.5,
+      "role": "passive",
+      "stop": null
+     },
+     {
+      "symbol": "TERA.PL",
+      "qty": 10,
+      "entry": 50.0,
+      "stop": 45.0
+     }
+    ]
+   },
+   "history": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ],
+   "argv": [],
+   "expected": {
+    "inputs": {
+     "as_of": "2026-06-12",
+     "positions": [
+      {
+       "symbol": "NOVA.PL",
+       "qty": 40,
+       "entry": 90.0,
+       "dps": 5.0,
+       "stop": 88.0,
+       "price": 95.0,
+       "atr": 2.1
+      },
+      {
+       "symbol": "KITE.PL",
+       "qty": 100,
+       "entry": 40.0,
+       "stop": 37.0,
+       "price": 46.0,
+       "atr": 1.0
+      },
+      {
+       "symbol": "LUNA.PL",
+       "qty": 30,
+       "entry": 25.0,
+       "stop": 27.0,
+       "price": 26.0
+      },
+      {
+       "symbol": "BASK.PL",
+       "qty": 12.5,
+       "role": "passive",
+       "stop": null
+      },
+      {
+       "symbol": "TERA.PL",
+       "qty": 10,
+       "entry": 50.0,
+       "stop": 45.0
+      }
+     ]
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "heat_signal_pct": 10.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "trailing_buffer_atr": 0.5,
+     "max_drawdown_pct": 10.0
+    },
+    "anomalies": [
+     {
+      "symbol": "LUNA.PL",
+      "kind": "stop_above_market"
+     }
+    ],
+    "governing_capital": 26000.0,
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1,
+      "market_value": 3800.0,
+      "stop_distance": 7.0,
+      "stop_distance_atr": 3.33,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 280.0,
+      "heat": 280.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0,
+      "market_value": 4600.0,
+      "stop_distance": 9.0,
+      "stop_distance_atr": 9.0,
+      "committed": 300.0,
+      "capital_risk": 300.0,
+      "give_back": 600.0,
+      "heat": 900.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0,
+      "market_value": 780.0,
+      "stop_distance": -1.0,
+      "stop_distance_atr": null,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 0.0,
+      "heat": 0.0,
+      "identity_ok": true,
+      "stop_above_market": true
+     }
+    ],
+    "totals": {
+     "committed": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "capital_risk": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "give_back": {
+      "pln": 880.0,
+      "pct": 3.38
+     },
+     "heat": {
+      "pln": 1180.0,
+      "pct": 4.54
+     }
+    },
+    "totals_complete": false,
+    "excluded": [
+     {
+      "symbol": "BASK.PL",
+      "reason": "no stop (role passive)"
+     }
+    ],
+    "incomplete": [
+     {
+      "symbol": "TERA.PL",
+      "missing": [
+       "price"
+      ]
+     }
+    ],
+    "gates": {
+     "committed_cap": {
+      "threshold_pct": 6.0,
+      "reading_pct": 1.15,
+      "headroom_pln": 1260.0,
+      "headroom_r": 4.85,
+      "status": "pass"
+     },
+     "heat_signal": {
+      "threshold_pct": 10.0,
+      "reading_pct": 4.54,
+      "status": "below"
+     }
+    },
+    "ledger": {
+     "entries": 6,
+     "last_as_of": "2026-06-10",
+     "gap_days": 2,
+     "governing_capital": {
+      "capital": 26000.0,
+      "as_of": "2026-05-29",
+      "age_days": 14,
+      "stale": true
+     }
+    }
+   },
+   "ledger_after": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ]
+  },
+  "log_weekly": {
+   "payload": {
+    "session_capital": 24000.0,
+    "as_of": "2026-06-12",
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0
+     },
+     {
+      "symbol": "BASK.PL",
+      "qty": 12.5,
+      "role": "passive",
+      "stop": null
+     },
+     {
+      "symbol": "TERA.PL",
+      "qty": 10,
+      "entry": 50.0,
+      "stop": 45.0
+     }
+    ]
+   },
+   "history": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ],
+   "argv": [
+    "--log",
+    "weekly"
+   ],
+   "expected": {
+    "inputs": {
+     "session_capital": 24000.0,
+     "as_of": "2026-06-12",
+     "positions": [
+      {
+       "symbol": "NOVA.PL",
+       "qty": 40,
+       "entry": 90.0,
+       "dps": 5.0,
+       "stop": 88.0,
+       "price": 95.0,
+       "atr": 2.1
+      },
+      {
+       "symbol": "KITE.PL",
+       "qty": 100,
+       "entry": 40.0,
+       "stop": 37.0,
+       "price": 46.0,
+       "atr": 1.0
+      },
+      {
+       "symbol": "LUNA.PL",
+       "qty": 30,
+       "entry": 25.0,
+       "stop": 27.0,
+       "price": 26.0
+      },
+      {
+       "symbol": "BASK.PL",
+       "qty": 12.5,
+       "role": "passive",
+       "stop": null
+      },
+      {
+       "symbol": "TERA.PL",
+       "qty": 10,
+       "entry": 50.0,
+       "stop": 45.0
+      }
+     ]
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "heat_signal_pct": 10.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "trailing_buffer_atr": 0.5,
+     "max_drawdown_pct": 10.0
+    },
+    "anomalies": [
+     {
+      "symbol": "LUNA.PL",
+      "kind": "stop_above_market"
+     }
+    ],
+    "governing_capital": 26000.0,
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1,
+      "market_value": 3800.0,
+      "stop_distance": 7.0,
+      "stop_distance_atr": 3.33,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 280.0,
+      "heat": 280.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0,
+      "market_value": 4600.0,
+      "stop_distance": 9.0,
+      "stop_distance_atr": 9.0,
+      "committed": 300.0,
+      "capital_risk": 300.0,
+      "give_back": 600.0,
+      "heat": 900.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0,
+      "market_value": 780.0,
+      "stop_distance": -1.0,
+      "stop_distance_atr": null,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 0.0,
+      "heat": 0.0,
+      "identity_ok": true,
+      "stop_above_market": true
+     }
+    ],
+    "totals": {
+     "committed": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "capital_risk": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "give_back": {
+      "pln": 880.0,
+      "pct": 3.38
+     },
+     "heat": {
+      "pln": 1180.0,
+      "pct": 4.54
+     }
+    },
+    "totals_complete": false,
+    "excluded": [
+     {
+      "symbol": "BASK.PL",
+      "reason": "no stop (role passive)"
+     }
+    ],
+    "incomplete": [
+     {
+      "symbol": "TERA.PL",
+      "missing": [
+       "price"
+      ]
+     }
+    ],
+    "gates": {
+     "committed_cap": {
+      "threshold_pct": 6.0,
+      "reading_pct": 1.15,
+      "headroom_pln": 1260.0,
+      "headroom_r": 4.85,
+      "status": "pass"
+     },
+     "heat_signal": {
+      "threshold_pct": 10.0,
+      "reading_pct": 4.54,
+      "status": "below"
+     }
+    },
+    "drawdown": {
+     "peak": 31000.0,
+     "peak_date": "2026-05-04",
+     "equity": 24000.0,
+     "dd_pct": -22.58,
+     "threshold_pct": 10.0,
+     "status": "beyond"
+    },
+    "ledger": {
+     "entries": 6,
+     "last_as_of": "2026-06-10",
+     "gap_days": 2,
+     "governing_capital": {
+      "capital": 26000.0,
+      "as_of": "2026-05-29",
+      "age_days": 14,
+      "stale": true
+     }
+    }
+   },
+   "ledger_after": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    },
+    {
+     "as_of": "2026-06-12",
+     "reading": "weekly",
+     "capital": 24000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 1180.0,
+     "positions": 3
+    }
+   ]
+  },
+  "log_daily": {
+   "payload": {
+    "session_capital": 24000.0,
+    "as_of": "2026-06-12",
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0
+     },
+     {
+      "symbol": "BASK.PL",
+      "qty": 12.5,
+      "role": "passive",
+      "stop": null
+     },
+     {
+      "symbol": "TERA.PL",
+      "qty": 10,
+      "entry": 50.0,
+      "stop": 45.0
+     }
+    ]
+   },
+   "history": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    }
+   ],
+   "argv": [
+    "--log",
+    "daily"
+   ],
+   "expected": {
+    "inputs": {
+     "session_capital": 24000.0,
+     "as_of": "2026-06-12",
+     "positions": [
+      {
+       "symbol": "NOVA.PL",
+       "qty": 40,
+       "entry": 90.0,
+       "dps": 5.0,
+       "stop": 88.0,
+       "price": 95.0,
+       "atr": 2.1
+      },
+      {
+       "symbol": "KITE.PL",
+       "qty": 100,
+       "entry": 40.0,
+       "stop": 37.0,
+       "price": 46.0,
+       "atr": 1.0
+      },
+      {
+       "symbol": "LUNA.PL",
+       "qty": 30,
+       "entry": 25.0,
+       "stop": 27.0,
+       "price": 26.0
+      },
+      {
+       "symbol": "BASK.PL",
+       "qty": 12.5,
+       "role": "passive",
+       "stop": null
+      },
+      {
+       "symbol": "TERA.PL",
+       "qty": 10,
+       "entry": 50.0,
+       "stop": 45.0
+      }
+     ]
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "heat_signal_pct": 10.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "trailing_buffer_atr": 0.5,
+     "max_drawdown_pct": 10.0
+    },
+    "anomalies": [
+     {
+      "symbol": "LUNA.PL",
+      "kind": "stop_above_market"
+     }
+    ],
+    "governing_capital": 26000.0,
+    "positions": [
+     {
+      "symbol": "NOVA.PL",
+      "qty": 40,
+      "entry": 90.0,
+      "dps": 5.0,
+      "stop": 88.0,
+      "price": 95.0,
+      "atr": 2.1,
+      "market_value": 3800.0,
+      "stop_distance": 7.0,
+      "stop_distance_atr": 3.33,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 280.0,
+      "heat": 280.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "KITE.PL",
+      "qty": 100,
+      "entry": 40.0,
+      "stop": 37.0,
+      "price": 46.0,
+      "atr": 1.0,
+      "market_value": 4600.0,
+      "stop_distance": 9.0,
+      "stop_distance_atr": 9.0,
+      "committed": 300.0,
+      "capital_risk": 300.0,
+      "give_back": 600.0,
+      "heat": 900.0,
+      "identity_ok": true,
+      "stop_above_market": false
+     },
+     {
+      "symbol": "LUNA.PL",
+      "qty": 30,
+      "entry": 25.0,
+      "stop": 27.0,
+      "price": 26.0,
+      "market_value": 780.0,
+      "stop_distance": -1.0,
+      "stop_distance_atr": null,
+      "committed": 0.0,
+      "capital_risk": 0.0,
+      "give_back": 0.0,
+      "heat": 0.0,
+      "identity_ok": true,
+      "stop_above_market": true
+     }
+    ],
+    "totals": {
+     "committed": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "capital_risk": {
+      "pln": 300.0,
+      "pct": 1.15
+     },
+     "give_back": {
+      "pln": 880.0,
+      "pct": 3.38
+     },
+     "heat": {
+      "pln": 1180.0,
+      "pct": 4.54
+     }
+    },
+    "totals_complete": false,
+    "excluded": [
+     {
+      "symbol": "BASK.PL",
+      "reason": "no stop (role passive)"
+     }
+    ],
+    "incomplete": [
+     {
+      "symbol": "TERA.PL",
+      "missing": [
+       "price"
+      ]
+     }
+    ],
+    "gates": {
+     "committed_cap": {
+      "threshold_pct": 6.0,
+      "reading_pct": 1.15,
+      "headroom_pln": 1260.0,
+      "headroom_r": 4.85,
+      "status": "pass"
+     },
+     "heat_signal": {
+      "threshold_pct": 10.0,
+      "reading_pct": 4.54,
+      "status": "below"
+     }
+    },
+    "drawdown": {
+     "peak": 31000.0,
+     "peak_date": "2026-05-04",
+     "equity": 24000.0,
+     "dd_pct": -22.58,
+     "threshold_pct": 10.0,
+     "status": "beyond"
+    },
+    "ledger": {
+     "entries": 6,
+     "last_as_of": "2026-06-10",
+     "gap_days": 2,
+     "governing_capital": {
+      "capital": 26000.0,
+      "as_of": "2026-05-29",
+      "age_days": 14,
+      "stale": true
+     }
+    }
+   },
+   "ledger_after": [
+    {
+     "as_of": "2026-05-04",
+     "capital": 31000.0
+    },
+    {
+     "as_of": "2026-05-22",
+     "reading": "weekly",
+     "capital": 27000.0
+    },
+    {
+     "as_of": "2026-05-29",
+     "reading": "weekly",
+     "capital": 26000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 700.0,
+     "positions": 3
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 28400.0
+    },
+    {
+     "as_of": "2026-06-08",
+     "reading": "daily",
+     "capital": 25500.0
+    },
+    {
+     "as_of": "2026-06-10",
+     "reading": "daily",
+     "capital": 25200.0
+    },
+    {
+     "as_of": "2026-06-12",
+     "reading": "daily",
+     "capital": 24000.0,
+     "committed_pln": 300.0,
+     "heat_pln": 1180.0,
+     "positions": 3
+    }
+   ]
+  }
+ }
+}

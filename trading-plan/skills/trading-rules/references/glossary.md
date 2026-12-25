@@ -13,29 +13,36 @@ rules themselves are in [risk-rules.md](risk-rules.md).
 
 ## Account and measurement
 
-**Capital** — whole-account equity: the market value of every position, stopless ones included, plus
-cash. One quantity, read at two moments and never mixed:
+**Account value** — the market value of every position, stopless ones included, plus all cash.
+
+**Reserve** — cash on the account that is not in play. A deposit goes into it; only the user's decision
+releases money from it into play. It counts toward no limit, nor toward Peak or DD.
+
+**Capital** — the money in play: Account value minus Reserve. One quantity, read at two moments and
+never mixed:
 - **Governing capital** — the reading taken at the weekly review, which every limit and R are measured
   against until the next one replaces it. Frozen on purpose, so a decision does not move because price
   moved on Wednesday.
-- **Session capital** — the reading of the session being evaluated. Feeds Peak, DD and the Ledger.
+- **Session capital** — the reading of the session being evaluated. Feeds Peak and DD. The tools' input
+  field `session_capital` carries the **Account value**, not this: the script subtracts the Reserve
+  itself, so never subtract it first. The Ledger also records the Account value.
 
 Frozen for decisions, fresh for measurement. Distinct from **Capital risk**, which is about a
 position's principal, not the size of the account.
 
-**Peak** — the highest value the portfolio has ever reached; a moving reference point.
+**Peak** — the highest Capital (money in play) ever reached; a moving reference point.
 
-**Drawdown (DD)** — decline from Peak, in %. From Peak, not from deposits.
+**Drawdown (DD)** — decline from Peak, in %. From Peak, not from deposits: a deposit moves neither, and
+a release from the Reserve raises Peak by the same factor as Capital, leaving DD where it was.
 Peak 15,000 → now 13,500 ⇒ DD = −10%.
 
 **Guardrail** — a hard constraint that is enforced, not optimised (e.g. a maximum
 tolerated DD from Peak). Enforcing it requires tracking Peak continuously.
 
-**Ledger** — the append-only record of portfolio readings over time: one dated entry per run that
-takes one, carrying equity and the open-risk figures as they stood. Peak, DD and the Guardrail are
-computed from it and from nothing else. Entries are *readings*, never decisions — a state file holds
-what was decided, the Ledger holds what was observed. One point of history per session: a re-run the
-same day adds a line for audit but does not add a point.
+**Ledger** — the append-only history of the account: one dated entry per run that takes a reading,
+carrying Account value and the open-risk figures as they stood, and one per decision that changes the
+Reserve. Peak, DD and the Guardrail are computed from it. One point of history per session: a re-run
+the same day replaces that day's point.
 
 ## Position risk
 

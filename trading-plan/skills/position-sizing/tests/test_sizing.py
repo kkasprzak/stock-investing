@@ -17,7 +17,7 @@ CONFIG = {"risk_per_trade_pct": 1.0, "committed_risk_cap_pct": 6.0,
 
 # Capital 20 000 at 1% gives R = 200. A stop at 40.00 with ATR 1.00 puts the ceiling at 43.00, so the
 # distance the size is taken at is 3.00.
-BASE = {"governing_capital": 20000.0, "cash": 8000.0, "committed_risk_pln": 300.0,
+BASE = {"governing_capital": 20000.0, "cash": 8000.0, "reserve": 0, "committed_risk_pln": 300.0,
         "holdings": [],
         "candidate": {"symbol": "KITE.PL", "stop": 40.0, "atr": 1.0}}
 
@@ -141,6 +141,36 @@ class TestSize(unittest.TestCase):
         # Assert — a negative qty would subtract from the aggregate and pass a breached cap
         self.assertEqual(out["committed_cap"]["after_pln"], out["committed_cap"]["before_pln"])
         self.assertEqual(out["committed_cap"]["status"], "breach")
+
+
+class TestReserve(unittest.TestCase):
+    """The broker's free cash includes the reserve; only the rest can be spent on a position."""
+
+    def test_the_cash_limit_is_measured_without_the_reserve(self):
+        # Arrange / Act — 7 000 free, 6 900 of it reserved: 100 to spend
+        out = sizing.size(payload(cash=7000.0, reserve=6900.0), CONFIG)
+        # Assert
+        self.assertEqual(out["qty"], 2)
+        self.assertEqual(out["binding"], "cash")
+        self.assertFalse(out["readings"]["cash_covers_full_r"])
+        self.assertEqual((out["cash"], out["reserve"], out["cash_in_play"]),
+                         (7000.0, 6900.0, 100.0))
+
+    def test_a_reserve_larger_than_the_free_cash_is_no_size(self):
+        out = sizing.size(payload(cash=500.0, reserve=7000.0), CONFIG)
+        self.assertEqual(out["qty"], 0)
+        self.assertEqual(out["verdict"], "no_size")
+
+    def test_an_omitted_reserve_is_an_error_not_zero(self):
+        p = payload()
+        del p["reserve"]
+        with self.assertRaises(sizing.PayloadError) as e:
+            sizing.size(p, CONFIG)
+        self.assertIn("reserve", str(e.exception))
+
+    def test_a_negative_reserve_is_refused(self):
+        with self.assertRaises(sizing.PayloadError):
+            sizing.size(payload(reserve=-1.0), CONFIG)
 
 
 class TestCommittedCap(unittest.TestCase):

@@ -49,7 +49,7 @@ def _r(x, places=2):
 
 
 PRIORITY = ("risk", "concentration", "cluster", "cash")
-REQUIRED = ("governing_capital", "cash", "committed_risk_pln", "holdings", "candidate")
+REQUIRED = ("governing_capital", "cash", "reserve", "committed_risk_pln", "holdings", "candidate")
 
 
 class PayloadError(Exception):
@@ -62,6 +62,8 @@ def _check(payload):
     missing = [k for k in REQUIRED if payload.get(k) is None]
     if missing:
         raise PayloadError(f"payload is missing: {', '.join(missing)}")
+    if payload["reserve"] < 0:
+        raise PayloadError("reserve cannot be negative: it would count as cash that is not there")
 
 
 def _cluster(symbol, holdings, capital, config):
@@ -88,6 +90,8 @@ def size(payload, config):
     the entry window, so any fill inside the window stays within 1R without anyone re-checking."""
     _check(payload)
     capital = payload["governing_capital"]
+    # `cash` is all the free cash the broker shows; the reserve sits in it but is not in play.
+    free_cash = payload["cash"] - payload["reserve"]
     cand = payload["candidate"]
     stop = cand["stop"]
 
@@ -130,7 +134,7 @@ def size(payload, config):
     # it before the candidate exists). Both are clamped. floor() on a negative amount rounds away
     # from zero, and a negative qty carries negative risk that subtracts from the aggregate —
     # reporting a breached book as having gained headroom.
-    caps = {"risk": math.floor(r_pln / d), "cash": max(0, math.floor(payload["cash"] / max_entry))}
+    caps = {"risk": math.floor(r_pln / d), "cash": max(0, math.floor(free_cash / max_entry))}
     if not cand.get("is_fund"):        # a basket is not a single issuer
         caps["concentration"] = math.floor(
             config["concentration_cap_pct"] / 100 * capital / max_entry)
@@ -156,7 +160,7 @@ def size(payload, config):
     d_pct = d / max_entry * 100
     # The position a full R would buy: value = R / distance%. It is also the condition for revisiting
     # the capital definition in trading-plan:trading-rules — the day this stops fitting in the cash
-    # available, reading capital as whole-account equity needs revisiting.
+    # available, reading capital as all money in play, passive holdings included, needs revisiting.
     full_r = r_pln / (d_pct / 100)
 
     return {
@@ -165,6 +169,9 @@ def size(payload, config):
         "symbol": cand["symbol"],
         "qty": qty,
         "binding": binding,
+        "cash": _r(payload["cash"]),
+        "reserve": _r(payload["reserve"]),
+        "cash_in_play": _r(free_cash),
         "caps": caps,
         "cluster": cluster,
         "r_pln": _r(r_pln),
@@ -178,7 +185,7 @@ def size(payload, config):
             "atr_band": [lo, hi],
             "cost_in_r": _r(spread / d, 3) if spread is not None else None,
             "full_r_position_pln": _r(full_r),
-            "cash_covers_full_r": full_r <= payload["cash"],
+            "cash_covers_full_r": full_r <= free_cash,
         },
         "verdict": ("no_window" if min_entry > max_entry
                     else "no_size" if qty == 0

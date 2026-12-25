@@ -24,5 +24,7 @@ The config in the tests carries the limits written in `trading-plan:trading-rule
 - **Entry window** — the ceiling, each of the three floors binding in turn, no window when the floor
   is above the ceiling, and a floor whose input is missing reported absent rather than zero.
 - **Refusals** — missing aggregate risk or holdings, an add-on, no usable ATR.
+- **Reserve** — the cash limit is measured without it; omitted or negative is refused.
+- **Pinned** (`test_pinned.py`, `pinned_0_11.json`) — every field 0.11.0 returned is unchanged. Never re-record.
 - **Config and CLI** — every key required, `clusters` even when empty, the file found from the
   working directory (not from `CLAUDE_PROJECT_DIR`), and a missing file named by its path.

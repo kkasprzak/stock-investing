@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """portfolio-risk-monitor: what the open positions have at risk, and whether a stop move is legal."""
-import argparse, json, os, sys
+import argparse, json, math, os, sys
 from datetime import date, datetime, timezone
 
 # Config and Ledger are project state, not skill state: resolved from the working directory (runs
@@ -40,6 +40,109 @@ def _r(x, places=2):
     the reader then has to discount. Money lands at the grosz, which no threshold can turn on; the
     identity check deliberately runs on the unrounded values."""
     return None if x is None else round(x, places)
+
+
+RESERVE_DEPOSIT, RESERVE_RELEASE = "reserve_deposit", "reserve_release"
+
+
+class LedgerError(ConfigError):
+    """The Ledger cannot be read as written. Never repaired or skipped: a line passed over in silence
+    would change what counts as money in play without anyone having decided it."""
+
+
+def split_ledger(history):
+    """(readings, events). A line without `event` is a reading of the account; the two events move
+    money into the reserve and out of it. The balance is checked in date order, a day's deposit
+    before its release."""
+    readings, events = [], []
+    for e in history:
+        if "event" not in e:
+            readings.append(e)
+            continue
+        if e["event"] not in (RESERVE_DEPOSIT, RESERVE_RELEASE):
+            raise LedgerError(f"unknown event in the Ledger: {e['event']!r}")
+        amount = e.get("amount")
+        if (isinstance(amount, bool) or not isinstance(amount, (int, float))
+                or not math.isfinite(amount) or not amount > 0):
+            raise LedgerError(f"reserve event needs a positive amount, got {amount!r}")
+        try:
+            date.fromisoformat(e.get("as_of"))
+        except (TypeError, ValueError):
+            raise LedgerError(f"reserve event needs an as_of date, got {e.get('as_of')!r}")
+        events.append(e)
+    balance = 0
+    for e in sorted(events, key=lambda e: (e["as_of"], e["event"] == RESERVE_RELEASE)):
+        balance += e["amount"] if e["event"] == RESERVE_DEPOSIT else -e["amount"]
+        if balance < -1e-9:
+            raise LedgerError(f"reserve would go negative on {e['as_of']}: more released than "
+                              "deposited")
+    return readings, events
+
+
+def _total(events, kind, until=None, before=None):
+    return sum(e["amount"] for e in events if e["event"] == kind
+               and (until is None or e["as_of"] <= until)
+               and (before is None or e["as_of"] < before))
+
+
+def reserve_now(events, as_of=None):
+    """What the reserve holds, seen from an account value read on `as_of`: the deposits that value
+    already contains, less every release recorded. A release counts at once, even one dated after the
+    reading (a decision taken over a weekend)."""
+    return _total(events, RESERVE_DEPOSIT, until=as_of) - _total(events, RESERVE_RELEASE)
+
+
+def in_play(account_value, reserve):
+    """Money in play: what limits, peak and drawdown are measured on.
+
+    With no reserve the account value comes back untouched. Otherwise the difference is rounded to
+    the grosz: float noise would make equal amounts from different days compare as different, and
+    move the peak's date."""
+    if not reserve:
+        return account_value
+    held = round(account_value - reserve, 2)
+    if held < 0:
+        raise LedgerError(f"the reserve ({reserve}) is larger than the account value "
+                          f"({account_value})")
+    return held
+
+
+def peak_in_play(readings, events, today=None, as_of=None):
+    """(peak, peak_date) of the money in play, walking the readings and releases in date order.
+
+    A reading holds the deposits dated on or before it and the releases dated before it. A release
+    acts after the last reading of its own date or earlier — today's included — and lifts the peak by
+    the factor it lifts the money in play, so the drawdown in percent does not move. `today` is the
+    session's own account value, not yet (or not only) in the Ledger."""
+    latest = {}
+    for e in readings:                     # append-only file, but one point of history per date
+        latest[e["as_of"]] = e["capital"]
+    points = [(d, 0, v) for d, v in latest.items()]
+    releases = [e for e in events if e["event"] == RESERVE_RELEASE]
+    session = as_of or date.max.isoformat()
+    if today is not None:
+        # Today wins a tie with any reading, also one dated after a backdated run; only a release
+        # makes its place among the dates matter.
+        points.append((session if releases else date.max.isoformat(), 1, today))
+    points += [(e["as_of"], 2, e["amount"]) for e in releases]
+
+    peak, peak_date, last = None, None, None
+    for day, kind, value in sorted(points, key=lambda p: (p[0], p[1])):
+        if kind == 2:
+            if last is None:               # nothing read yet, so there is no peak to carry over
+                continue
+            if last <= 0:
+                raise LedgerError(f"release on {day} with nothing in play: no factor can carry the "
+                                  "peak over")
+            peak *= (last + value) / last
+            last += value
+            continue
+        held = session if kind == 1 else day
+        last = in_play(value, _total(events, RESERVE_DEPOSIT, until=held)
+                       - _total(events, RESERVE_RELEASE, before=held))
+        if peak is None or last >= peak:
+            peak, peak_date = last, day if kind == 0 else None
+    return peak, peak_date
 
 
 def position_risk(pos):
@@ -117,13 +220,20 @@ def report(payload, config, governing_capital, history=None):
             raise ConfigError("risk config is missing: max_drawdown_pct")
         if payload.get("session_capital") is not None:
             out["drawdown"] = drawdown(history, payload["session_capital"],
-                                       config["max_drawdown_pct"])
-        last = history[-1]["as_of"] if history else None
+                                       config["max_drawdown_pct"], as_of=payload.get("as_of"))
+        readings, events = split_ledger(history)
+        reserve = reserve_now(events, payload.get("as_of"))
+        if reserve < -1e-9:
+            raise LedgerError("a release draws on money deposited after this session")
+        value = payload.get("session_capital")
+        out["account"] = {"account_value": _r(value), "reserve": _r(reserve),
+                          "in_play": None if value is None else _r(in_play(value, reserve))}
+        last = readings[-1]["as_of"] if readings else None
         # Facts, no verdict: there is no trading calendar here, so a Monday always sits three
         # calendar days after a Friday with nothing missed. The caller reads the gap.
         gap = ((date.fromisoformat(payload["as_of"]) - date.fromisoformat(last)).days
                if last and payload.get("as_of") else None)
-        out["ledger"] = {"entries": len(history), "last_as_of": last, "gap_days": gap,
+        out["ledger"] = {"entries": len(readings), "last_as_of": last, "gap_days": gap,
                          "governing_capital": governing_capital_of(history, payload.get("as_of"))}
     if payload.get("proposals"):
         by_symbol = {p["symbol"]: p for p in positions}
@@ -269,37 +379,37 @@ WEEKLY_CADENCE_DAYS = 7      # a basis older than the cadence means a weekly rev
 
 
 def governing_capital_of(history, as_of=None):
-    """The weekly reading that governs, or None if the Ledger holds none yet.
+    """The money in play at the weekly reading that governs, or None if the Ledger holds none yet.
 
     Every limit and R are measured against this one number until the next weekly replaces it, so a
     gate cannot flip because price moved mid-week. Entries written before the `reading` field existed
     are invisible here: they came from close checks and cannot claim to govern. Age is measured
-    against the session being evaluated, never the wall clock."""
-    for e in reversed(history):
+    against the session being evaluated, never the wall clock.
+
+    The reserve is taken out of the reading: the deposits it already contains, less every release, so
+    a release raises the limits at once."""
+    readings, events = split_ledger(history)
+    for e in reversed(readings):
         if e.get("reading") == "weekly":
             age = ((date.fromisoformat(as_of) - date.fromisoformat(e["as_of"])).days
                    if as_of else None)
-            return {"capital": e["capital"], "as_of": e["as_of"], "age_days": age,
+            capital = in_play(e["capital"], reserve_now(events, e["as_of"]))
+            return {"capital": capital, "as_of": e["as_of"], "age_days": age,
                     "stale": age is not None and age > WEEKLY_CADENCE_DAYS}
     return None
 
 
-def drawdown(history, capital, threshold_pct):
-    """Peak and drawdown from the Ledger plus today's reading. Reported, never enforced: what a deep
-    drawdown should trigger is not settled in the rules (trading-plan:trading-rules), so this states the fact and stops there."""
-    latest = {}
-    for e in history:                      # append-only file, but one point of history per date
-        latest[e["as_of"]] = e["capital"]
-    peak_date, peak = None, capital
-    for date in sorted(latest):
-        if latest[date] >= peak:
-            peak, peak_date = latest[date], date
-    if capital >= peak:
-        peak, peak_date = capital, None    # today is the high-water mark
-    dd = (capital - peak) / peak * 100 if peak else 0.0
-    return {"peak": _r(peak), "peak_date": peak_date, "equity": _r(capital), "dd_pct": _r(dd),
+def drawdown(history, capital, threshold_pct, as_of=None):
+    """Peak and drawdown of the money in play, from the Ledger plus today's account value
+    (`capital`). Reported, never enforced: what a deep drawdown should trigger is not settled in the
+    rules (trading-plan:trading-rules), so this states the fact and stops there."""
+    readings, events = split_ledger(history)
+    peak, peak_date = peak_in_play(readings, events, today=capital, as_of=as_of)
+    equity = in_play(capital, reserve_now(events, as_of))
+    dd = (equity - peak) / peak * 100 if peak else 0.0
+    return {"peak": _r(peak), "peak_date": peak_date, "equity": _r(equity), "dd_pct": _r(dd),
             "threshold_pct": threshold_pct,
-            "status": "no_history" if not latest else "beyond" if -dd > threshold_pct else "within"}
+            "status": "no_history" if not readings else "beyond" if -dd > threshold_pct else "within"}
 
 
 def main(argv=None, stdin=None, stdout=None):

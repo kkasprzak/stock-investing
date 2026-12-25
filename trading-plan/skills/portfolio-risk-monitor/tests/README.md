@@ -61,3 +61,10 @@ There are no golden files to re-capture. Three sources of truth stand behind the
 Market data. Prices and ATR arrive in the payload; whether they are fresh, closed, or contaminated by
 an ex-date inside the ATR window belongs to the market-data layer and to the caller holding the event
 calendar. See the `Gotchas` in `SKILL.md`.
+
+## Reserve and pinned output
+
+- `test_reserve.py` — a worked example on invented amounts; a deposit changes neither peak, drawdown,
+  limits nor size; a deposit recorded late reads the same; every refusal; the `reserve.py` CLI.
+- `test_pinned.py`, `pinned_0_11.json` — every field 0.11.0 printed for a Ledger of readings only is
+  unchanged. Never re-record them to fit new code.

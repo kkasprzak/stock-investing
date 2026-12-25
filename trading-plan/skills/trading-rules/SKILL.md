@@ -60,6 +60,7 @@ Each points at the rule that settles it.
 | stops only move up, the 2 × ATR trailing floor, a lower low breaks the sequence | `portfolio-risk-monitor` validates a proposed move |
 | ex-dividend correction of stop and base together | `portfolio-risk-monitor` validates it; its `references/corporate-actions.md` covers the payload |
 | peak, drawdown and the Ledger | `portfolio-risk-monitor` |
+| the reserve: deposits and releases | `portfolio-risk-monitor` records them; `position-sizing` leaves the reserve out of free cash |
 | positions opened and closed, add-ons averaged into `entry` | `position-journal` records them |
 | sizing, concentration and cluster caps, the entry window, cash | `position-sizing` |
 

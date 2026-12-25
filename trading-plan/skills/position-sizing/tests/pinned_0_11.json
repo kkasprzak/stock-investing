@@ -1,0 +1,1650 @@
+{
+ "config": {
+  "risk_per_trade_pct": 1.0,
+  "committed_risk_cap_pct": 6.0,
+  "concentration_cap_pct": 25.0,
+  "cluster_cap_pct": 40.0,
+  "atr_band": [
+   2.0,
+   3.0
+  ],
+  "entry_cost_cap_r": 0.05,
+  "clusters": {
+   "energy": [
+    "VOLT.PL",
+    "GRID.PL",
+    "WATT.PL"
+   ]
+  }
+ },
+ "cases": {
+  "risk": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 66,
+    "binding": "risk",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 198.0,
+    "risk_pct": 0.99,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 498.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "sized"
+   }
+  },
+  "concentration": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 0.1
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 0.1
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 124,
+    "binding": "concentration",
+    "caps": {
+     "risk": 666,
+     "cash": 198,
+     "concentration": 124
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 0.3,
+    "entry_window": {
+     "min_entry": 40.2,
+     "max_entry": 40.3,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 40.2,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 37.2,
+    "risk_pct": 0.19,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 337.2,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 0.74,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 26866.67,
+     "cash_covers_full_r": false
+    },
+    "verdict": "sized"
+   }
+  },
+  "fund": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 40000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "BASK.PL",
+     "stop": 40.0,
+     "atr": 0.1,
+     "is_fund": true
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 40000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "BASK.PL",
+      "stop": 40.0,
+      "atr": 0.1,
+      "is_fund": true
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "BASK.PL",
+    "qty": 666,
+    "binding": "risk",
+    "caps": {
+     "risk": 666,
+     "cash": 992
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 0.3,
+    "entry_window": {
+     "min_entry": 40.2,
+     "max_entry": 40.3,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 40.2,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 199.8,
+    "risk_pct": 1.0,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 499.8,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 0.74,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 26866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "sized"
+   }
+  },
+  "cluster": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [
+     {
+      "symbol": "VOLT.PL",
+      "market_value": 3000.0
+     },
+     {
+      "symbol": "GRID.PL",
+      "market_value": 3500.0
+     }
+    ],
+    "candidate": {
+     "symbol": "WATT.PL",
+     "stop": 40.0,
+     "atr": 1.0
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [
+      {
+       "symbol": "VOLT.PL",
+       "market_value": 3000.0
+      },
+      {
+       "symbol": "GRID.PL",
+       "market_value": 3500.0
+      }
+     ],
+     "candidate": {
+      "symbol": "WATT.PL",
+      "stop": 40.0,
+      "atr": 1.0
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "WATT.PL",
+    "qty": 34,
+    "binding": "cluster",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116,
+     "cluster": 34
+    },
+    "cluster": {
+     "name": "energy",
+     "members_held": [
+      "VOLT.PL",
+      "GRID.PL"
+     ],
+     "exposure_pln": 6500.0,
+     "cap_pln": 8000.0,
+     "headroom_pln": 1500.0
+    },
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 102.0,
+    "risk_pct": 0.51,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 402.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "sized"
+   }
+  },
+  "cluster_none": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [
+     {
+      "symbol": "VOLT.PL",
+      "market_value": 3000.0
+     },
+     {
+      "symbol": "GRID.PL",
+      "market_value": 3500.0
+     }
+    ],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [
+      {
+       "symbol": "VOLT.PL",
+       "market_value": 3000.0
+      },
+      {
+       "symbol": "GRID.PL",
+       "market_value": 3500.0
+      }
+     ],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 66,
+    "binding": "risk",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 198.0,
+    "risk_pct": 0.99,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 498.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "sized"
+   }
+  },
+  "cash": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 100.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 100.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 2,
+    "binding": "cash",
+    "caps": {
+     "risk": 66,
+     "cash": 2,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 6.0,
+    "risk_pct": 0.03,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 306.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": false
+    },
+    "verdict": "sized"
+   }
+  },
+  "cash_zero": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 0.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 0.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 0,
+    "binding": "cash",
+    "caps": {
+     "risk": 66,
+     "cash": 0,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 0.0,
+    "risk_pct": 0.0,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 300.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": false
+    },
+    "verdict": "no_size"
+   }
+  },
+  "cash_negative": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": -500.0,
+    "reserve": 0,
+    "committed_risk_pln": 1201.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": -500.0,
+     "reserve": 0,
+     "committed_risk_pln": 1201.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 0,
+    "binding": "cash",
+    "caps": {
+     "risk": 66,
+     "cash": 0,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 0.0,
+    "risk_pct": 0.0,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 1201.0,
+     "after_pln": 1201.0,
+     "headroom_pln": -1.0,
+     "headroom_r": -0.01,
+     "status": "breach"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": false
+    },
+    "verdict": "no_size"
+   }
+  },
+  "no_size": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [
+     {
+      "symbol": "VOLT.PL",
+      "market_value": 3000.0
+     },
+     {
+      "symbol": "GRID.PL",
+      "market_value": 3500.0
+     }
+    ],
+    "candidate": {
+     "symbol": "WATT.PL",
+     "stop": 1600.0,
+     "atr": 20.0
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [
+      {
+       "symbol": "VOLT.PL",
+       "market_value": 3000.0
+      },
+      {
+       "symbol": "GRID.PL",
+       "market_value": 3500.0
+      }
+     ],
+     "candidate": {
+      "symbol": "WATT.PL",
+      "stop": 1600.0,
+      "atr": 20.0
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "WATT.PL",
+    "qty": 0,
+    "binding": "cluster",
+    "caps": {
+     "risk": 3,
+     "cash": 4,
+     "concentration": 3,
+     "cluster": 0
+    },
+    "cluster": {
+     "name": "energy",
+     "members_held": [
+      "VOLT.PL",
+      "GRID.PL"
+     ],
+     "exposure_pln": 6500.0,
+     "cap_pln": 8000.0,
+     "headroom_pln": 1500.0
+    },
+    "r_pln": 200.0,
+    "stop_distance": 60.0,
+    "entry_window": {
+     "min_entry": 1640.0,
+     "max_entry": 1660.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 1640.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 0.0,
+    "risk_pct": 0.0,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 300.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 3.61,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 5533.33,
+     "cash_covers_full_r": true
+    },
+    "verdict": "no_size"
+   }
+  },
+  "cluster_over": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [
+     {
+      "symbol": "VOLT.PL",
+      "market_value": 5000.0
+     },
+     {
+      "symbol": "GRID.PL",
+      "market_value": 3600.0
+     }
+    ],
+    "candidate": {
+     "symbol": "WATT.PL",
+     "stop": 40.0,
+     "atr": 1.0
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [
+      {
+       "symbol": "VOLT.PL",
+       "market_value": 5000.0
+      },
+      {
+       "symbol": "GRID.PL",
+       "market_value": 3600.0
+      }
+     ],
+     "candidate": {
+      "symbol": "WATT.PL",
+      "stop": 40.0,
+      "atr": 1.0
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "WATT.PL",
+    "qty": 0,
+    "binding": "cluster",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116,
+     "cluster": 0
+    },
+    "cluster": {
+     "name": "energy",
+     "members_held": [
+      "VOLT.PL",
+      "GRID.PL"
+     ],
+     "exposure_pln": 8600.0,
+     "cap_pln": 8000.0,
+     "headroom_pln": -600.0
+    },
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 0.0,
+    "risk_pct": 0.0,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 300.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "no_size"
+   }
+  },
+  "blocked": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 1100.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 1100.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 66,
+    "binding": "risk",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 198.0,
+    "risk_pct": 0.99,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 1100.0,
+     "after_pln": 1298.0,
+     "headroom_pln": 100.0,
+     "headroom_r": 0.5,
+     "status": "breach"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "blocked"
+   }
+  },
+  "floor_atr": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0,
+     "spread_pln": 0.04,
+     "trigger": 41.2
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0,
+      "spread_pln": 0.04,
+      "trigger": 41.2
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 66,
+    "binding": "risk",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": 40.8,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": 41.2
+    },
+    "risk_pln": 198.0,
+    "risk_pct": 0.99,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 498.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": 0.013,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "sized"
+   }
+  },
+  "floor_trigger": {
+   "payload": {
+    "governing_capital": 30000.0,
+    "cash": 12000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "LUNA.PL",
+     "stop": 25.0,
+     "atr": 0.5,
+     "spread_pln": 0.02,
+     "trigger": 26.4
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 30000.0,
+     "cash": 12000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "LUNA.PL",
+      "stop": 25.0,
+      "atr": 0.5,
+      "spread_pln": 0.02,
+      "trigger": 26.4
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "LUNA.PL",
+    "qty": 200,
+    "binding": "risk",
+    "caps": {
+     "risk": 200,
+     "cash": 452,
+     "concentration": 283
+    },
+    "cluster": null,
+    "r_pln": 300.0,
+    "stop_distance": 1.5,
+    "entry_window": {
+     "min_entry": 26.4,
+     "max_entry": 26.5,
+     "min_entry_set_by": "trigger",
+     "min_entry_from_cost": 25.4,
+     "min_entry_from_atr": 26.0,
+     "min_entry_from_trigger": 26.4
+    },
+    "risk_pln": 300.0,
+    "risk_pct": 1.0,
+    "committed_cap": {
+     "cap_pln": 1800.0,
+     "before_pln": 300.0,
+     "after_pln": 600.0,
+     "headroom_pln": 1500.0,
+     "headroom_r": 5.0,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 5.66,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": 0.013,
+     "full_r_position_pln": 5300.0,
+     "cash_covers_full_r": true
+    },
+    "verdict": "sized"
+   }
+  },
+  "floor_cost": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0,
+     "spread_pln": 0.12,
+     "trigger": 41.2
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0,
+      "spread_pln": 0.12,
+      "trigger": 41.2
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 66,
+    "binding": "risk",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.4,
+     "max_entry": 43.0,
+     "min_entry_set_by": "round-trip cost",
+     "min_entry_from_cost": 42.4,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": 41.2
+    },
+    "risk_pln": 198.0,
+    "risk_pct": 0.99,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 498.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": 0.04,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "sized"
+   }
+  },
+  "no_window": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0,
+     "spread_pln": 0.2,
+     "trigger": 41.2
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0,
+      "spread_pln": 0.2,
+      "trigger": 41.2
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 66,
+    "binding": "risk",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 44.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "round-trip cost",
+     "min_entry_from_cost": 44.0,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": 41.2
+    },
+    "risk_pln": 198.0,
+    "risk_pct": 0.99,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 498.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": 0.067,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "no_window"
+   }
+  },
+  "no_spread": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0,
+     "trigger": 41.2
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0,
+      "trigger": 41.2
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 66,
+    "binding": "risk",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": null,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": 41.2
+    },
+    "risk_pln": 198.0,
+    "risk_pct": 0.99,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 498.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": null,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "sized"
+   }
+  },
+  "no_trigger": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0,
+     "spread_pln": 0.04
+    }
+   },
+   "expected": {
+    "inputs": {
+     "governing_capital": 20000.0,
+     "cash": 8000.0,
+     "reserve": 0,
+     "committed_risk_pln": 300.0,
+     "holdings": [],
+     "candidate": {
+      "symbol": "KITE.PL",
+      "stop": 40.0,
+      "atr": 1.0,
+      "spread_pln": 0.04
+     }
+    },
+    "config": {
+     "risk_per_trade_pct": 1.0,
+     "committed_risk_cap_pct": 6.0,
+     "concentration_cap_pct": 25.0,
+     "cluster_cap_pct": 40.0,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "entry_cost_cap_r": 0.05,
+     "clusters": {
+      "energy": [
+       "VOLT.PL",
+       "GRID.PL",
+       "WATT.PL"
+      ]
+     }
+    },
+    "symbol": "KITE.PL",
+    "qty": 66,
+    "binding": "risk",
+    "caps": {
+     "risk": 66,
+     "cash": 186,
+     "concentration": 116
+    },
+    "cluster": null,
+    "r_pln": 200.0,
+    "stop_distance": 3.0,
+    "entry_window": {
+     "min_entry": 42.0,
+     "max_entry": 43.0,
+     "min_entry_set_by": "ATR noise band",
+     "min_entry_from_cost": 40.8,
+     "min_entry_from_atr": 42.0,
+     "min_entry_from_trigger": null
+    },
+    "risk_pln": 198.0,
+    "risk_pct": 0.99,
+    "committed_cap": {
+     "cap_pln": 1200.0,
+     "before_pln": 300.0,
+     "after_pln": 498.0,
+     "headroom_pln": 900.0,
+     "headroom_r": 4.5,
+     "status": "pass"
+    },
+    "readings": {
+     "stop_distance_pct": 6.98,
+     "atr_band": [
+      2.0,
+      3.0
+     ],
+     "cost_in_r": 0.013,
+     "full_r_position_pln": 2866.67,
+     "cash_covers_full_r": true
+    },
+    "verdict": "sized"
+   }
+  },
+  "add_on": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [
+     {
+      "symbol": "KITE.PL",
+      "market_value": 2600.0
+     }
+    ],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 1.0
+    }
+   },
+   "expected": {
+    "symbol": "KITE.PL",
+    "verdict": "unresolved_add_on",
+    "reason": "sizing an addition needs the entry-base convention, which is unresolved"
+   }
+  },
+  "invalid_atr": {
+   "payload": {
+    "governing_capital": 20000.0,
+    "cash": 8000.0,
+    "reserve": 0,
+    "committed_risk_pln": 300.0,
+    "holdings": [],
+    "candidate": {
+     "symbol": "KITE.PL",
+     "stop": 40.0,
+     "atr": 0
+    }
+   },
+   "expected": {
+    "symbol": "KITE.PL",
+    "verdict": "invalid_setup",
+    "reason": "ATR is what places the entry window; without it there is no distance"
+   }
+  }
+ }
+}
