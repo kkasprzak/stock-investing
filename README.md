@@ -57,7 +57,7 @@ Python 3, standard library only. No API key, no account, no paid data feed.
 ### Symbol map
 
 `trading-plan/skills/stock-market-data/scripts/symbols.json` maps ISIN to each source's ticker and
-ships with ~145 instruments, mostly GPW. Add your own: one entry per ISIN with `name` and
+ships with ~155 instruments, mostly GPW. Add your own: one entry per ISIN with `name` and
 `symbols: {xtb, yahoo}`. The ISIN is the key because it survives renames. Quotes are asked for by
 ISIN; an ISIN without a `yahoo` symbol gets no Yahoo data (`unmapped`), because nothing is guessed
 from the broker's ticker.

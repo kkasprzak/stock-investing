@@ -88,9 +88,22 @@ class TestTheMap(unittest.TestCase):
     def test_every_entry_is_indexed(self):
         with open(quotes.SYMBOLS) as f:
             isins = list(json.load(f)["instruments"])
-        self.assertEqual(len(isins), 149)
+        self.assertEqual(len(isins), 155)
         index = SymbolIndex(quotes.SYMBOLS)
         self.assertEqual([i for i in isins if index.name(Isin.parse(i)) is None], [])
+
+    def test_added_in_0_12_1(self):
+        index = SymbolIndex(quotes.SYMBOLS)
+        for isin, xtb, yahoo in [("PLACTIN00018", "ACT.PL", "ACT.WA"),
+                                 ("PLHOGA000041", "WAS.PL", "WAS.WA"),
+                                 ("PLPSSUS00018", "PAS.PL", "PAS.WA"),
+                                 ("PLNTSYS00013", "NTT.PL", "NTT.WA"),
+                                 ("PLCPTLP00015", "BDF.PL", "BDF.WA"),
+                                 ("US03703U1079", "ANT.US", "ANT")]:
+            with self.subTest(isin=isin):
+                self.assertEqual(index.find("xtb", xtb), Isin.parse(isin))
+                self.assertEqual(index.lookup(Isin.parse(isin)).symbols, {"xtb": xtb, "yahoo": yahoo})
+        self.assertEqual(index.find("xtb", "BMC.PL"), Isin.parse("PLBMECH00012"))
 
 
 def write_map(tmp, instruments):

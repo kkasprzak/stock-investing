@@ -1,5 +1,5 @@
 {
-  "note": "Single shared symbol map for quote scripts. Key = ISIN (durable, rename-proof; every key must be a valid ISIN, or every script that reads the map refuses to start). `symbols` maps source-name -> that source's ticker: xtb = the broker's (execution venue's) ticker, yahoo = data vendor. A new data source (eodhd, a broker's API) = an adapter implementing the QuoteSource port (market_data/ports.py) plus its symbol here; an entry alone fetches nothing. On a rename, re-resolve a source's symbol via that source's search (Yahoo: v1/finance/search?q=<ISIN>). quotes.py is asked by ISIN and takes symbols.yahoo from that entry (an ISIN without one is unmapped for Yahoo; nothing is guessed); symbols.py turns an xtb ticker into its ISIN and back. xtb symbols verified by ISIN against XTB's OMI specification table effective 2026-06-29 (NIEWIADOW, SYN2BIO, IMCOMPANY against the one effective 2026-10-05); instruments without an xtb key are not offered there.",
+  "note": "Single shared symbol map for quote scripts. Key = ISIN (durable, rename-proof; every key must be a valid ISIN, or every script that reads the map refuses to start). `symbols` maps source-name -> that source's ticker: xtb = the broker's (execution venue's) ticker, yahoo = data vendor. A new data source (eodhd, a broker's API) = an adapter implementing the QuoteSource port (market_data/ports.py) plus its symbol here; an entry alone fetches nothing. On a rename, re-resolve a source's symbol via that source's search (Yahoo: v1/finance/search?q=<ISIN>). quotes.py is asked by ISIN and takes symbols.yahoo from that entry (an ISIN without one is unmapped for Yahoo; nothing is guessed); symbols.py turns an xtb ticker into its ISIN and back. xtb symbols verified by ISIN against XTB's OMI specification table effective 2026-06-29 (NIEWIADOW, SYN2BIO, IMCOMPANY against the one effective 2026-10-05; ACTION, WASKO, PASSUS, NTTSYSTEM, BUMECHDEF against the Polish one dated 2026-12-14). Anthropic is not in that table: ANT.US was read from the xStation instrument card, matched by ISIN, on 2026-12-21. BUMECHDEF (XTB also lists its old ticker CPAP.PL, close only) is a different company from BUMECH; instruments without an xtb key are not offered there.",
   "instruments": {
     "PLPKN0000018": {"name": "PKNORLEN", "symbols": {"xtb": "PKN.PL", "yahoo": "PKN.WA"}},
     "LU2237380790": {"name": "ALLEGRO", "symbols": {"xtb": "ALE.PL", "yahoo": "ALE.WA"}},
@@ -149,6 +149,12 @@
     "US3168411052": {"name": "Figma", "symbols": {"xtb": "FIG.US", "yahoo": "FIG"}},
     "PLVNTCP00019": {"name": "NIEWIADOW", "symbols": {"xtb": "GNS.PL", "yahoo": "GNS.WA"}},
     "PLSNBIO00013": {"name": "SYN2BIO", "symbols": {"xtb": "S2B.PL", "yahoo": "S2B.WA"}},
-    "LU0607203980": {"name": "IMCOMPANY", "symbols": {"xtb": "IMC.PL", "yahoo": "IMC.WA"}}
+    "LU0607203980": {"name": "IMCOMPANY", "symbols": {"xtb": "IMC.PL", "yahoo": "IMC.WA"}},
+    "PLACTIN00018": {"name": "ACTION", "symbols": {"xtb": "ACT.PL", "yahoo": "ACT.WA"}},
+    "PLHOGA000041": {"name": "WASKO", "symbols": {"xtb": "WAS.PL", "yahoo": "WAS.WA"}},
+    "PLPSSUS00018": {"name": "PASSUS", "symbols": {"xtb": "PAS.PL", "yahoo": "PAS.WA"}},
+    "PLNTSYS00013": {"name": "NTTSYSTEM", "symbols": {"xtb": "NTT.PL", "yahoo": "NTT.WA"}},
+    "PLCPTLP00015": {"name": "BUMECHDEF", "symbols": {"xtb": "BDF.PL", "yahoo": "BDF.WA"}},
+    "US03703U1079": {"name": "Anthropic", "symbols": {"xtb": "ANT.US", "yahoo": "ANT"}}
   }
 }
