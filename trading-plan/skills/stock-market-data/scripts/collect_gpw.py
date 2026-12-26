@@ -16,8 +16,8 @@ holiday, or a session not yet published: the two look the same) writes nothing a
 The server often resets the connection: the request is tried again after a pause of PAUSE
 seconds, then after one four times as long, TRIES times in all; then exit 3 with nothing written. A page the parser no longer
 accepts, or a store file that is not one, exits 1 with nothing written: the source stops until
-the parser is fixed. Prints a JSON report; committing the directory is the user's step (git diff
-is the review). Never runs git.
+the parser is fixed. Prints a JSON report. Never runs git: whether the directory is versioned is
+the project's choice.
 """
 from __future__ import annotations
 
