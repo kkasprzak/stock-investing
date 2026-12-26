@@ -14,7 +14,7 @@ with --date for a day missed or fetched too early, is the caller's business. An 
 holiday, or a session not yet published: the two look the same) writes nothing and exits 0.
 
 The server often resets the connection: the request is tried again after a pause of PAUSE
-seconds, TRIES times in all; then exit 3 with nothing written. A page the parser no longer
+seconds, then after one four times as long, TRIES times in all; then exit 3 with nothing written. A page the parser no longer
 accepts, or a store file that is not one, exits 1 with nothing written: the source stops until
 the parser is fixed. Prints a JSON report; committing the directory is the user's step (git diff
 is the review). Never runs git.
@@ -52,12 +52,44 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleW
            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
            "Accept-Language": "pl-PL,pl;q=0.9"}
 TRIES = 3
-PAUSE = 30                                      # seconds between tries: one request, then a human's pause
+PAUSE = 30                                      # seconds before the second try; each next pause
+PAUSE_GROWTH = 4                              # is this many times the one before it
 TIMEOUT = 30
 
 _WEEKEND = {5: "Saturday", 6: "Sunday"}
 # What reached no answer (HTTPError, an answer, is caught before these).
 _NETWORK_ERRORS = (OSError, http.client.HTTPException)
+
+
+class _KeepOpen:
+    """urllib puts "Connection: close" on every request, and GPW then cuts the page short
+    (2026-12-26): the header is left out. Everything else stays urllib's: redirects, HTTP statuses,
+    proxies, and IncompleteRead for a page that stops before its announced length."""
+
+    def putheader(self, header, *values):
+        if header.lower() != "connection":
+            super().putheader(header, *values)
+
+
+class _HTTPConnection(_KeepOpen, http.client.HTTPConnection):
+    pass
+
+
+class _HTTPSConnection(_KeepOpen, http.client.HTTPSConnection):
+    pass
+
+
+class _HTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, request):
+        return self.do_open(_HTTPConnection, request)
+
+
+class _HTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, request):
+        return self.do_open(_HTTPSConnection, request)
+
+
+OPEN = urllib.request.build_opener(_HTTPHandler, _HTTPSHandler).open
 
 
 class Unavailable(Exception):
@@ -71,7 +103,7 @@ def fetch(session: date, *, opener, sleep) -> bytes:
     why = None
     for t in range(TRIES):
         if t:
-            sleep(PAUSE)
+            sleep(PAUSE * PAUSE_GROWTH ** (t - 1))
         try:
             with opener(request, timeout=TIMEOUT) as response:
                 return response.read()
@@ -93,7 +125,7 @@ def _session(text: str) -> date:
     return day
 
 
-def main(argv=None, *, today: date | None = None, opener=urllib.request.urlopen,
+def main(argv=None, *, today: date | None = None, opener=OPEN,
          sleep=time.sleep) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gpw", required=True, metavar="DIR",

@@ -8,14 +8,18 @@ from __future__ import annotations
 
 import contextlib
 import csv
+import http.client
 import io
 import json
 import os
 import shutil
 import tempfile
+import threading
 import unittest
 import urllib.error
+import urllib.request
 from datetime import date, datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from support import FX
@@ -182,7 +186,7 @@ class TestCollectRetries(Collect):
         refused = urllib.error.URLError(ConnectionRefusedError(61, "Connection refused"))
         code, report, err, opener = self.collect(RESET, TimeoutError("timed out"), refused)
         self.assertEqual((code, report), (3, None))
-        self.assertEqual((len(opener.requests), self.sleeps), (3, [collect_gpw.PAUSE] * 2))
+        self.assertEqual((len(opener.requests), self.sleeps), (3, [collect_gpw.PAUSE, 4 * collect_gpw.PAUSE]))
         self.assertIn("3 tries", err)
         self.assertIn("Connection refused", err)                 # the last try's reason
         self.assertNotIn("Traceback", err)
@@ -195,6 +199,86 @@ class TestCollectRetries(Collect):
         self.assertEqual((len(opener.requests), self.sleeps), (1, []))
         self.assertIn("HTTP 403", err)
         self.assertFalse(self.gpw.exists())
+
+
+class Archive(BaseHTTPRequestHandler):
+    """A local stand-in for the archive's server, so what goes over the wire is the real thing."""
+
+    protocol_version = "HTTP/1.1"
+    body = b"<html><body>page</body></html>"
+
+    def do_GET(self):
+        self.server.seen.append(dict(self.headers))
+        if self.path == "/moved":
+            self.send_response(302)
+            self.send_header("Location", "/page")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if self.path == "/cut-chunked":              # how GPW sends the page
+            self.send_response(200)
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            self.wfile.write(b"%x\r\n%s\r\n" % (10, self.body[:10]))
+            self.close_connection = True
+            return
+        status = 403 if self.path == "/forbidden" else 200
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(self.body)))
+        self.end_headers()
+        if self.path == "/cut":
+            self.wfile.write(self.body[:10])
+            self.close_connection = True
+            return
+        self.wfile.write(self.body)
+
+    def log_message(self, *args):
+        pass
+
+
+class TestTheConnection(unittest.TestCase):
+    """GPW cut the page short on requests that carried "Connection: close" (2026-12-26), which
+    urllib sends on every request: the collector's own opener leaves it out and keeps the rest of
+    urllib's behaviour."""
+
+    def setUp(self):
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Archive)
+        self.server.daemon_threads = True
+        self.server.seen = []
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def get(self, path):
+        url = f"http://127.0.0.1:{self.server.server_port}{path}"
+        request = urllib.request.Request(url, headers=collect_gpw.HEADERS)
+        with collect_gpw.OPEN(request, timeout=5) as response:
+            return response.read()
+
+    def test_no_connection_close_and_the_browser_headers_stay(self):
+        self.assertEqual(self.get("/page"), Archive.body)
+        (sent,) = self.server.seen
+        self.assertNotIn("connection", {name.lower() for name in sent})
+        self.assertEqual(sent["User-Agent"], collect_gpw.HEADERS["User-Agent"])
+
+    def test_a_redirect_is_still_followed(self):
+        self.assertEqual(self.get("/moved"), Archive.body)
+        self.assertEqual(len(self.server.seen), 2)
+
+    def test_a_status_is_still_an_http_error(self):
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            self.get("/forbidden")
+        caught.exception.close()
+        self.assertEqual(caught.exception.code, 403)
+
+    def test_a_page_cut_short_is_a_network_error_and_no_page(self):
+        with self.assertRaises(http.client.IncompleteRead):
+            self.get("/cut")
+        with self.assertRaises(http.client.IncompleteRead):
+            self.get("/cut-chunked")
+
+    def test_main_uses_this_opener(self):
+        self.assertIs(collect_gpw.main.__kwdefaults__["opener"], collect_gpw.OPEN)
 
 
 class TestCollectRejected(Collect):

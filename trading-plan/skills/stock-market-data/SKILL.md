@@ -163,8 +163,8 @@ session before GPW publishes it, and any day not collected.
   files before it were: the same `--date` run again after the fix completes the session. Exit 2:
   bad arguments, a weekend, a date after today, a `--gpw` still holding a literal `${` or whose
   parent does not exist; nothing is fetched. Exit 3: the archive gave no page, and nothing is
-  written. The server often resets the connection, so the request is tried three times, 30 s
-  apart; it also needs a browser's User-Agent, Accept-Language and Accept, without which it refuses
+  written. The server often resets the connection, so the request is tried three times, after
+  30 s and then 2 minutes; it also needs a browser's User-Agent, Accept-Language and Accept, without which it refuses
   or resets the request.
 - **Committing the store is the owner's step**; the collector never runs git. The project's
   `.gitattributes` should carry `data/gpw/*.csv text eol=lf`.
