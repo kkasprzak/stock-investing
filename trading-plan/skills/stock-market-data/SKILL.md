@@ -21,8 +21,10 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/quotes.py --store ${CLAUDE_PROJECT_DIR}/data
 python3 ${CLAUDE_SKILL_DIR}/scripts/quotes.py --store ${CLAUDE_PROJECT_DIR}/data/market-data --gpw ${CLAUDE_PROJECT_DIR}/data/gpw PLPKN0000018 --swings         # + confirmed swing lows (2 sessions each side; --swings 3 to override)
 ```
 
-Always pass both `--store` and `--gpw` exactly as above: they point at this project's own candle
-store and its GPW archive store (next sections), asked in that order, then Yahoo.
+Always pass both `--store` and `--gpw`: they point at this project's own candle store and its GPW
+archive store (next sections), asked in that order, then Yahoo. Use the paths above unless the
+project says it keeps either store elsewhere; then pass that path. A wrong `--gpw` path does not
+fail the run: it answers `no_store` and the quotes come without the archive.
 A value given to `--atr` or `--swings` must be a whole number of at least 1; anything else exits 2
 before anything is fetched.
 
@@ -128,8 +130,8 @@ session before GPW publishes it, and any day not collected.
   quotes never does. `unavailable: [{source: "gpw", reason: "no_store"}]` on every record means
   there is no archive store at the path given: the bars come from the own store and Yahoo, and the
   run is otherwise fine. Do **not** create the directory and do **not** run the collector to make it
-  go away: setting the store up is done once per project, by its owner. `quotes.py` exiting 2 with "parent directory ... does not exist" means the
-  same as for `--store`: fix the path.
+  go away: setting the store up is done once per project, by its owner. `quotes.py` exiting 2
+  with "parent directory ... does not exist" means the same as for `--store`: fix the path.
 - **A session goes to the first source that has it, even when that source does not vouch for it.**
   A bar with `source: "gpw"`, `trusted:false`, `untrusted_reason:"inconsistent_ohlc"` is a session
   GPW published with its low or high outside the open–close range (seen for nine liquid names on
