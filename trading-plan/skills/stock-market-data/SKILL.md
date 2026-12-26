@@ -23,8 +23,9 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/quotes.py --store ${CLAUDE_PROJECT_DIR}/data
 
 Always pass both `--store` and `--gpw`: they point at this project's own candle store and its GPW
 archive store (next sections), asked in that order, then Yahoo. Use the paths above unless the
-project says it keeps either store elsewhere; then pass that path. A wrong `--gpw` path does not
-fail the run: it answers `no_store` and the quotes come without the archive.
+project says it keeps either store elsewhere; then pass that path. A wrong `--gpw` path need not
+fail the run: where its parent directory exists, it answers `no_store` and the quotes come without
+the archive.
 A value given to `--atr` or `--swings` must be a whole number of at least 1; anything else exits 2
 before anything is fetched.
 
