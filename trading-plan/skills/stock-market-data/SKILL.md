@@ -121,13 +121,14 @@ older history is the own store's. It is asked after the own store and before Yah
 the GPW sessions nobody imported by hand, and Yahoo is left with names not listed on GPW, today's
 session before GPW publishes it, and any day not collected.
 
-- It lives under `data/gpw/`, beside `data/market-data/`, in the project's repository. The `Run`
-  lines point at it.
-- **It is filled by a collector on the project's schedule, never by you.** `unavailable: [{source:
-  "gpw", reason: "no_store"}]` on every record means this project has no `data/gpw/` yet: the bars
-  come from the own store and Yahoo, and the run is otherwise fine. Do **not** create the directory
-  and do **not** run the collector to make it go away: setting the store up is done once per
-  project, by its owner. `quotes.py` exiting 2 with "parent directory ... does not exist" means the
+- By default it lives under `data/gpw/`, beside `data/market-data/`, in the project's directory,
+  and the command lines here point there. A project may keep it elsewhere: then pass its path as
+  `--gpw` to `quotes.py` and `collect_gpw.py` in place of the one shown.
+- **It is filled by the collector, and only when the project asks for that** (below); reading
+  quotes never does. `unavailable: [{source: "gpw", reason: "no_store"}]` on every record means
+  there is no archive store at the path given: the bars come from the own store and Yahoo, and the
+  run is otherwise fine. Do **not** create the directory and do **not** run the collector to make it
+  go away: setting the store up is done once per project, by its owner. `quotes.py` exiting 2 with "parent directory ... does not exist" means the
   same as for `--store`: fix the path.
 - **A session goes to the first source that has it, even when that source does not vouch for it.**
   A bar with `source: "gpw"`, `trusted:false`, `untrusted_reason:"inconsistent_ohlc"` is a session
@@ -142,10 +143,11 @@ session before GPW publishes it, and any day not collected.
 - Rows GPW lists with volume 0 are not sessions and are never collected: such a day is a gap in
   `gpw`, and a lower source may fill it.
 - GPW may correct a published session days later. A session collected again (`--date`) picks the
-  correction up; the project's `git diff` shows what changed.
+  correction up and reports it in `changed` and `changed_isins`, without the earlier values.
 - **Collecting** — one run collects one session, the whole market in one request: today's, or the
-  one named by `--date`. The project's schedule runs it (a launchd job on the owner's machine, some
-  time after GPW publishes the evening's session); the schedule is the project's, not this skill's.
+  one named by `--date`. You run it when the project tells you to: a scheduled task of an agent
+  (some time after GPW publishes the evening's session) or the owner's request. The schedule is the
+  project's, not this skill's.
 
   ```
   python3 ${CLAUDE_SKILL_DIR}/scripts/collect_gpw.py --gpw ${CLAUDE_PROJECT_DIR}/data/gpw                     # today's session
@@ -164,10 +166,11 @@ session before GPW publishes it, and any day not collected.
   bad arguments, a weekend, a date after today, a `--gpw` still holding a literal `${` or whose
   parent does not exist; nothing is fetched. Exit 3: the archive gave no page, and nothing is
   written. The server often resets the connection, so the request is tried three times, after
-  30 s and then 2 minutes; it also needs a browser's User-Agent, Accept-Language and Accept, without which it refuses
-  or resets the request.
-- **Committing the store is the owner's step**; the collector never runs git. The project's
-  `.gitattributes` should carry `data/gpw/*.csv text eol=lf`.
+  30 s and then 2 minutes; it also needs a browser's User-Agent, Accept-Language and Accept,
+  without which it refuses or resets the request.
+- **Whether the store is versioned in git is the project's choice**; the collector never runs git.
+  Where it is, committing is the owner's step, `git diff` shows the values a correction replaced,
+  and `.gitattributes` should carry `data/gpw/*.csv text eol=lf`.
 
 ## Output contract
 
