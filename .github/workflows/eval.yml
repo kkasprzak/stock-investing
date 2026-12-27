@@ -1,0 +1,52 @@
+name: eval
+
+# Manual only: the eval step holds a credential and spends real usage.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  no-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DISABLE_AUTOUPDATER: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash -s 2.1.358
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # The model is the one skills/instrument-analysis/SKILL.md pins; the two move together.
+      - name: Run the no-data eval
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: >
+          claude plugin eval ./trading-plan --case no-data --runs 5 --ablation none
+          --scaffold --trust-plugin --no-publish --max-cost-usd 1
+          --model claude-sonnet-5-5 --json "$RUNNER_TEMP/result.json"
+
+      # costUsd is the runner's estimate from list prices, not a bill.
+      - name: Summary
+        if: always()
+        env:
+          OUTCOME: ${{ job.status }}
+        run: |
+          result="$RUNNER_TEMP/result.json"
+          {
+            if [ "$OUTCOME" = success ]; then echo "## no-data: passed"; else echo "## no-data: not passed"; fi
+            if [ -f "$result" ]; then
+              jq -r '"- costUsd (estimate): \(.costUsd)",
+                     "- durationSeconds: \(.durationSeconds)",
+                     "- claudeVersion: \(.claudeVersion)",
+                     (if .partial then "- partial run: \(.partialReason)" else empty end)' "$result"
+            else
+              echo "- no result file: the eval did not run"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
