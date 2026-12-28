@@ -2,7 +2,8 @@ name: eval
 
 # The eval step holds a credential and spends real usage, so only people with write access can
 # start it: a release (a push to main that touches the plugin manifest) or a manual run. Never add
-# pull_request or pull_request_target.
+# pull_request or pull_request_target. Eval cases run as this job's user and may be able to reach
+# the credential: review a change to them as code that holds it.
 on:
   push:
     branches: [main]
