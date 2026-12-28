@@ -62,7 +62,10 @@ jobs:
               jq -r '"- costUsd (estimate): \(.costUsd)",
                      "- durationSeconds: \(.durationSeconds)",
                      "- claudeVersion: \(.claudeVersion)",
-                     (if .partial then "- partial run: \(.partialReason)" else empty end)' "$result"
+                     (if .partial then "- partial run: \(.partialReason)" else empty end),
+                     ([.cases[].arms.with[]] | "- runs passed: \(map(select(.passed)) | length)/\(length)"),
+                     ([.cases[].arms.with[].graders[] | select(.scored and (.passed | not)) | .name]
+                      | group_by(.)[] | "- failed grader: \(.[0]), runs: \(length)")' "$result"
             else
               echo "- no result file: the eval did not run"
             fi
