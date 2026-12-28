@@ -80,8 +80,8 @@ and the cases move together — change the pin, change this line in every case o
 before the switch: the replay and recon cases scored 25/25 on both models.
 
 **The judge.** `type: llm` graders are decided by a separate model, three votes, majority wins.
-The runner's default judge is Haiku; the Makefile and the GitHub workflow set `claude-sonnet-5-5` instead,
-because calibration showed Haiku cannot be trusted with a full answer. Fed one known-good
+The runner's default judge is Haiku; the Makefile and the GitHub workflow set `claude-sonnet-5-5`
+instead, because calibration showed Haiku cannot be trusted with a full answer. Fed one known-good
 `buyback:` field on its own, Haiku passed it six times out of six; fed the same field inside the
 whole seven-field answer it was taken from — about 5,000 characters, which is what a real run
 hands the judge — it failed it six times out of six. Sonnet 5.5 got every calibration text right,
@@ -315,13 +315,11 @@ run of five is a sample, not a verdict: read the answers behind a score before a
 
 ## Further reading
 
-`claude plugin eval` is in early access and has **no public documentation** — the plugins
-reference does not mention it, the docs index carries no eval page, and there is no dedicated
-page to link. What the runner accepts was recovered from `--help`, from its own validation
-errors, and from the schema it enforces. The two constraints called out under Layout are the
-ones that cost the most to find.
+The runner is documented in [Test plugins with evals](https://code.claude.com/docs/en/plugin-evals)
+(Claude Code 2.1.269 or later). The two constraints called out under Layout are the ones that cost
+the most to find.
 
-Worth reading anyway:
+Also worth reading:
 
 - [Claude Code Plugin Eval: Catch a Skill That Never Activates](https://www.matthewswong.com/en/blog/claude-code-plugin-eval-test-suite/)
   — the best public write-up of the runner: a full worked case, the grader types, and how to
@@ -330,5 +328,5 @@ Worth reading anyway:
   — Anthropic on designing evals in general: code-based versus model-based graders, and when
   human review is the only honest option. Not about this runner, but it is the reasoning behind
   why the graders here are split the way they are.
-- [Plugins reference](https://code.claude.com/docs/en/plugins-reference) — official, and the
-  place to look for everything about plugin structure *except* evals.
+- [Plugins reference](https://code.claude.com/docs/en/plugins-reference) — official, for plugin
+  structure.

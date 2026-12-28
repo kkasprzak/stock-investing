@@ -13,11 +13,11 @@ to find a missed day, and the page is not judged complete. When to run it, and r
 with --date for a day missed or fetched too early, is the caller's business. An empty page (a
 holiday, or a session not yet published: the two look the same) writes nothing and exits 0.
 
-The server often resets the connection: the request is tried again after a pause of PAUSE
-seconds, then after one four times as long, TRIES times in all; then exit 3 with nothing written. A page the parser no longer
-accepts, or a store file that is not one, exits 1 with nothing written: the source stops until
-the parser is fixed. Prints a JSON report. Never runs git: whether the directory is versioned is
-the project's choice.
+The server often resets the connection: the request is tried again after a pause of PAUSE seconds,
+then after one four times as long, TRIES times in all; then exit 3 with nothing written. A page the
+parser no longer accepts, or a store file that is not one, exits 1 with nothing written: the source
+stops until the parser is fixed. Prints a JSON report. Never runs git: whether the directory is
+versioned is the project's choice.
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleW
            "Accept-Language": "pl-PL,pl;q=0.9"}
 TRIES = 3
 PAUSE = 30                                      # seconds before the second try; each next pause
-PAUSE_GROWTH = 4                              # is this many times the one before it
+PAUSE_GROWTH = 4                                # is this many times the one before it
 TIMEOUT = 30
 
 _WEEKEND = {5: "Saturday", 6: "Sunday"}
@@ -62,9 +62,9 @@ _NETWORK_ERRORS = (OSError, http.client.HTTPException)
 
 
 class _KeepOpen:
-    """urllib puts "Connection: close" on every request, and GPW then cuts the page short
-    (2026-12-26): the header is left out. Everything else stays urllib's: redirects, HTTP statuses,
-    proxies, and IncompleteRead for a page that stops before its announced length."""
+    """urllib puts "Connection: close" on every request, and GPW then often cuts the page
+    short (2026-12-26): the header is left out. Everything else stays urllib's: redirects, HTTP
+    statuses, proxies, and IncompleteRead for a page that stops before its announced length."""
 
     def putheader(self, header, *values):
         if header.lower() != "connection":
@@ -97,8 +97,9 @@ class Unavailable(Exception):
 
 
 def fetch(session: date, *, opener, sleep) -> bytes:
-    """The archive page for `session`. A network failure is tried again after PAUSE, never after
-    the last try; an HTTP status is the server's answer and is not. Raises Unavailable."""
+    """The archive page for `session`. A network failure is tried again after PAUSE, then after a
+    pause PAUSE_GROWTH times as long, never after the last try; an HTTP status is the
+    server's answer and is not. Raises Unavailable."""
     request = urllib.request.Request(URL.format(session), headers=HEADERS)
     why = None
     for t in range(TRIES):

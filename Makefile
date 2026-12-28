@@ -4,11 +4,10 @@
 #   make evals      run the eval suite and recover raw outputs
 #   make test       run the offline unit tests
 #
-# `claude plugin eval` is in early access and gated per organisation. If it is not
-# enabled for you, the run says so in its own words. Whatever your environment needs
-# in order to enable it belongs in your shell, in ~/.claude/settings.json under `env`,
-# or in evals.local.mk — a gitignored file included below, so nothing local to your
-# machine or your organisation ends up committed here.
+# `claude plugin eval` needs Claude Code 2.1.269 or later. Anything local to your machine
+# or your organisation belongs in your shell, in ~/.claude/settings.json under `env`,
+# or in evals.local.mk — a gitignored file included below, so none of it ends up
+# committed here.
 
 PLUGIN      := ./trading-plan
 EVALS       := trading-plan/evals
@@ -66,9 +65,7 @@ help:
 	@echo "             JUDGE_MODEL=$(JUDGE_MODEL) CONCURRENCY=$(CONCURRENCY)"
 	@echo "  example:   make evals RUNS=10 MAX_COST=12"
 
-# No pre-flight gate check: `--help` answers even when the command is gated off, and the
-# gate itself only fires once there is real work to do, so there is nothing cheap to probe.
-# If eval is not enabled, the run below says so in its own words — trust that message.
+# No version check: a build that cannot run evals says so in its own words.
 check:
 	@command -v claude >/dev/null 2>&1 || { echo "claude not on PATH"; exit 1; }
 	@test -d $(EVALS)/test-cases || { echo "no $(EVALS)/test-cases"; exit 1; }
