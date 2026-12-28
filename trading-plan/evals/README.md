@@ -54,6 +54,13 @@ one leaves 0.875 and does not. The table's `PASS%` column is a separate, stricte
 share of runs in which *every* grader passed — and does not move with the threshold. CI gates on
 the score; watch `PASS%` so a tolerance does not hide a trend.
 
+## On GitHub
+
+`.github/workflows/eval.yml` runs `no-data` and `contract-shape`, five runs each, when a push to
+`main` changes `trading-plan/.claude-plugin/plugin.json` (a release does), or by hand: Actions →
+eval → Run workflow. Each case is its own job with its own result, estimated cost and duration in
+the run summary. A failed eval does not block or undo the release.
+
 ## Which model runs what
 
 Two models are in play, and neither is the one a skill's frontmatter names.
@@ -68,11 +75,12 @@ from that default moving (Opus 5 → 5.5) than from the alias. While the buyback
 being measured, every `instrument-research` case pinned `execution.model` to the model the failing
 runs used, `claude-sonnet-5`, so the error could reproduce. With the comparison closed the cases
 follow the skill instead: `execution.model` is the model `SKILL.md` pins, `claude-sonnet-5-5`, so a
-run measures what production runs. The two move together — change the pin, change this line in
-every case. Checked before the switch: the replay and recon cases scored 25/25 on both models.
+run measures what production runs. The two `instrument-analysis` cases set it the same way. The pin
+and the cases move together — change the pin, change this line in every case of that skill. Checked
+before the switch: the replay and recon cases scored 25/25 on both models.
 
 **The judge.** `type: llm` graders are decided by a separate model, three votes, majority wins.
-The runner's default judge is Haiku; the Makefile sets `JUDGE_MODEL=claude-sonnet-5-5` instead,
+The runner's default judge is Haiku; the Makefile and the GitHub workflow set `claude-sonnet-5-5` instead,
 because calibration showed Haiku cannot be trusted with a full answer. Fed one known-good
 `buyback:` field on its own, Haiku passed it six times out of six; fed the same field inside the
 whole seven-field answer it was taken from — about 5,000 characters, which is what a real run

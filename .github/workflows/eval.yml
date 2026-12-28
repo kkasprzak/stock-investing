@@ -1,14 +1,28 @@
 name: eval
 
-# Manual only: the eval step holds a credential and spends real usage.
+# The eval step holds a credential and spends real usage, so only people with write access can
+# start it: a release (a push to main that touches the plugin manifest) or a manual run. Never add
+# pull_request or pull_request_target.
 on:
+  push:
+    branches: [main]
+    paths: [trading-plan/.claude-plugin/plugin.json]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  no-data:
+  eval:
+    name: ${{ matrix.case }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: no-data
+            max_cost_usd: 1
+          - case: contract-shape
+            max_cost_usd: 2
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -23,24 +37,26 @@ jobs:
           curl -fsSL https://claude.ai/install.sh | bash -s 2.1.358
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      # The model is the one skills/instrument-analysis/SKILL.md pins; the two move together.
-      - name: Run the no-data eval
+      # The agent's model is set in each case.yaml. The judge is set here because the runner's
+      # default failed calibration (evals/README.md).
+      - name: Run the eval
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: >
-          claude plugin eval ./trading-plan --case no-data --runs 5 --ablation none
-          --scaffold --trust-plugin --no-publish --max-cost-usd 1
-          --model claude-sonnet-5-5 --json "$RUNNER_TEMP/result.json"
+          claude plugin eval ./trading-plan --case ${{ matrix.case }} --runs 5 --ablation none
+          --scaffold --trust-plugin --no-publish --max-cost-usd ${{ matrix.max_cost_usd }}
+          --judge-model claude-sonnet-5-5 --json "$RUNNER_TEMP/result.json"
 
       # costUsd is the runner's estimate from list prices, not a bill.
       - name: Summary
         if: always()
         env:
           OUTCOME: ${{ job.status }}
+          CASE: ${{ matrix.case }}
         run: |
           result="$RUNNER_TEMP/result.json"
           {
-            if [ "$OUTCOME" = success ]; then echo "## no-data: passed"; else echo "## no-data: not passed"; fi
+            if [ "$OUTCOME" = success ]; then echo "## $CASE: passed"; else echo "## $CASE: not passed"; fi
             if [ -f "$result" ]; then
               jq -r '"- costUsd (estimate): \(.costUsd)",
                      "- durationSeconds: \(.durationSeconds)",
