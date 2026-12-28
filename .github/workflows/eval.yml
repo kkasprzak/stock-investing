@@ -65,7 +65,11 @@ jobs:
                      (if .partial then "- partial run: \(.partialReason)" else empty end),
                      ([.cases[].arms.with[]] | "- runs passed: \(map(select(.passed)) | length)/\(length)"),
                      ([.cases[].arms.with[].graders[] | select(.scored and (.passed | not)) | .name]
-                      | group_by(.)[] | "- failed grader: \(.[0]), runs: \(length)")' "$result"
+                      | group_by(.)[] | "- failed grader: \(.[0]), runs: \(length)"),
+                     ([.cases[].arms.with[].error | select(.)]
+                      | group_by(.)[] | "- run error: \(.[0]), runs: \(length)"),
+                     ([.cases[].arms.with[] | select(.skippedPaidGraders)] | length
+                      | select(. > 0) | "- paid graders skipped, runs: \(.)")' "$result"
             else
               echo "- no result file: the eval did not run"
             fi
