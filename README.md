@@ -45,7 +45,8 @@ name what is missing.
 ## How repeatable is a chart read?
 
 Measured on 2026-12-28 with trading-plan 0.12.4, `claude-sonnet-5-5` and Claude Code 2.1.358: four
-charts, each read five times by `instrument-analysis`.
+charts, each read five times by `instrument-analysis`. These are figures from an eval run; everyday use
+may differ in cost and time.
 
 | what | result |
 |---|---|
@@ -59,7 +60,9 @@ What these numbers do not say:
   correct.
 - The four charts were fairly obvious ones. A less clear chart may give less consistent reads.
 - Every read of a chart got exactly the same input file. Different input data can change the answer.
-- Only trend, momentum and status were compared, not price levels or the 0-10 score.
+- **Price levels did move.** The 0-10 score was the same in all five reads of every chart, but the
+  implied stop differed between reads on three of the four charts, on one of them by about 11%. Do
+  not take a stop from a single read as settled.
 
 The four charts are not published. The evals that are public live in
 [trading-plan/evals](trading-plan/evals/README.md).
