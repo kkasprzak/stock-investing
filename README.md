@@ -42,6 +42,31 @@ neither reads your accounts: you tell them what happened and they record it. The
 monitor and `position-sizing` share that config and ship with no thresholds: without it they stop and
 name what is missing.
 
+## How repeatable is a chart read?
+
+Measured on 2026-12-28 with trading-plan 0.12.4, `claude-sonnet-5-5` and Claude Code 2.1.358: four
+charts, each read five times by `instrument-analysis`. These are figures from an eval run; everyday use
+may differ in cost and time.
+
+| what | result |
+|---|---|
+| Repeatability | 20 of 20 reads gave the same trend, momentum and status as the most common read of that chart |
+| Cost of one read | about $0.11, estimated from list prices |
+| Time of one read | about 9 seconds |
+
+What these numbers do not say:
+
+- **Repeatable is not the same as right.** They show that the answer stays the same, not that it is
+  correct.
+- The four charts were fairly obvious ones. A less clear chart may give less consistent reads.
+- Every read of a chart got exactly the same input file. Different input data can change the answer.
+- **Price levels did move.** The 0-10 score was the same in all five reads of every chart, but the
+  implied stop differed between reads on three of the four charts, on one of them by about 11%. Do
+  not take a stop from a single read as settled.
+
+The four charts are not published. The evals that are public live in
+[trading-plan/evals](trading-plan/evals/README.md).
+
 ## Install
 
 ```bash
