@@ -56,9 +56,10 @@ the score; watch `PASS%` so a tolerance does not hide a trend.
 
 ## On GitHub
 
-`.github/workflows/eval.yml` runs `no-data` and `contract-shape`, five runs each, when a push to
-`main` changes `trading-plan/.claude-plugin/plugin.json` (a release does), or by hand: Actions →
-eval → Run workflow. Each case is its own job with its own result, estimated cost and duration in
+`.github/workflows/eval.yml` runs `no-data`, `contract-shape`, `rules-heat-signal`,
+`rules-partial-profit` and `rules-stop-placement`, five runs each, when a push to `main` changes
+`trading-plan/.claude-plugin/plugin.json` (a release does), or by hand: Actions → eval → Run
+workflow. Each case is its own job with its own result, estimated cost and duration in
 the run summary. A failed eval does not block or undo the release.
 
 ## Which model runs what
