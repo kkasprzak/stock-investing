@@ -24,6 +24,12 @@ jobs:
             max_cost_usd: 1
           - case: contract-shape
             max_cost_usd: 2
+          - case: rules-heat-signal
+            max_cost_usd: 1
+          - case: rules-partial-profit
+            max_cost_usd: 1
+          - case: rules-stop-placement
+            max_cost_usd: 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
