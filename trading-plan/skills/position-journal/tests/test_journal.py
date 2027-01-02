@@ -508,6 +508,71 @@ class TestStops(JournalCase):
         self.assertEqual(self.position()["stop_level"], 23.0)
 
 
+# --- the order of dates, and add-ons that contradict the position -------------
+
+class TestOrder(JournalCase):
+
+    def setUp(self):
+        super().setUp()
+        self.given(opened("2024-04-02", "ACME.PL", 80, 25.00))
+
+    def record(self, candidate):
+        payload, code = journal.write(self.path, candidate)
+        return ("written" if payload["written"] else payload["reason"]), code
+
+    def test_a_late_add_on_is_not_blocked_by_a_stop_seen_since(self):
+        self.record(stop("2024-04-08", "ACME.PL", 23.00))
+        self.assertEqual(self.record(opened("2024-04-05", "ACME.PL", 10, 26.00)), ("written", 0))
+        self.assertTrue(journal.check(self.path)["ok"])
+
+    def test_a_late_partial_sale_is_not_blocked_by_a_stop_seen_since(self):
+        self.record(stop("2024-04-08", "ACME.PL", 23.00))
+        self.assertEqual(self.record(closed("2024-04-05", "ACME.PL", 30, 26.00)), ("written", 0))
+
+    def test_a_full_close_dated_before_a_stop_record_contradicts_it(self):
+        self.record(stop("2024-04-08", "ACME.PL", 23.00))
+        self.assertEqual(self.record(closed("2024-04-05", "ACME.PL", 80, 26.00)), ("out of order", 1))
+
+    def test_trades_still_keep_order_among_themselves(self):
+        self.record(opened("2024-04-08", "ACME.PL", 10, 26.00))
+        self.assertEqual(self.record(closed("2024-04-05", "ACME.PL", 30, 26.00)), ("out of order", 1))
+
+    def test_a_stop_is_not_blocked_by_a_later_trade(self):
+        self.record(opened("2024-04-08", "ACME.PL", 10, 26.00))
+        self.assertEqual(self.record(stop("2024-04-05", "ACME.PL", 23.00)), ("written", 0))
+
+    def test_a_stop_dated_before_the_position_was_opened_is_refused(self):
+        self.assertEqual(self.record(stop("2024-04-01", "ACME.PL", 23.00)), ("out of order", 1))
+
+    def test_an_unchanged_stop_re_run_after_a_later_move_is_harmless(self):
+        # Seen on the 6th with no change, so no line of its own; raised on the 7th
+        self.record(stop("2024-04-03", "ACME.PL", 23.00))
+        self.record(stop("2024-04-07", "ACME.PL", 24.00))
+        self.assertEqual(self.record(stop("2024-04-06", "ACME.PL", 23.00)), ("already recorded", 0))
+        self.assertEqual(self.record(stop("2024-04-06", "ACME.PL", 22.00)), ("out of order", 1))
+
+    def test_a_cancellation_is_compared_with_the_day_it_speaks_of(self):
+        self.record(stop("2024-04-07", "ACME.PL", 24.00))
+        self.assertEqual(self.record(cancel("2024-04-05", "ACME.PL")), ("already recorded", 0))
+        self.record(cancel("2024-04-09", "ACME.PL"))
+        self.assertEqual(self.record(cancel("2024-04-08", "ACME.PL")), ("out of order", 1))
+
+    def test_an_add_on_with_another_role_is_refused(self):
+        self.assertEqual(self.record(opened("2024-04-05", "ACME.PL", 10, 26.00, role="passive")),
+                         ("role differs from the position", 1))
+
+    def test_an_add_on_in_another_currency_is_refused(self):
+        self.assertEqual(self.record(opened("2024-04-05", "ACME.PL", 10, 26.00, "EUR")), ("currency mismatch", 1))
+
+    def test_a_sale_in_another_currency_is_refused(self):
+        self.assertEqual(self.record(closed("2024-04-05", "ACME.PL", 10, 26.00, "EUR")), ("currency mismatch", 1))
+
+    def test_check_names_the_line_of_a_contradicting_add_on(self):
+        self.given(opened("2024-04-05", "ACME.PL", 10, 26.00, "EUR"))
+        report = journal.check(self.path)
+        self.assertEqual([(p["line"], p["reason"]) for p in report["problems"]], [(2, "currency mismatch")])
+
+
 # --- dividends ---------------------------------------------------------------
 
 class TestDividends(JournalCase):
@@ -687,6 +752,15 @@ class TestConversion(CliCase):
         self.assertEqual(code, 0, err)
         self.assertEqual([e.qty.value for e in journal.load(self.path)], [1.11115, 1.11115, 2.2223])
         self.assertEqual(journal.state(journal.load(self.path))["positions"], [])
+
+    def test_conversion_names_the_line_that_contradicts_the_position(self):
+        with open(self.old, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"as_of": "2024-07-24", "event": "position_closed", "symbol": "TERA.PL",
+                                "qty": 1, "price": 410.0, "currency": "EUR"}) + "\n")
+        code, _, err = self.cli("convert", "--journal", self.old, "--mapping", self.mapping, "--out", self.path)
+        self.assertEqual(code, 1)
+        self.assertIn('"line": 16, "reason": "currency mismatch"', err)
+        self.assertFalse(os.path.exists(self.path))
 
     def test_a_mapping_of_the_wrong_shape_is_an_error_not_a_crash(self):
         wrong = os.path.join(self.dir, "list.json")

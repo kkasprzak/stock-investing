@@ -127,11 +127,12 @@ ended; `dividend-earned` applies that test itself.
 | refusal | meaning | exit |
 | --- | --- | --- |
 | `already recorded` | the same fact is already in the log | **0** — a re-run is harmless, carry on |
-| currency mismatch | a stop or dividend in another currency than the position | 1 |
+| currency mismatch | a trade, stop or dividend in another currency than the position | 1 |
 | conflicting dividend | a second dividend with the same date and another amount | 1 |
 | `no open position` | an event for a name we do not hold (a dividend after a close is accepted if the shares were held at the end of the day before the ex-date) | 1 |
 | `qty exceeds position` | closing more shares than the episode still holds | 1 |
-| `out of order` | dated before that company's last trade or stop event (a dividend dated tomorrow does not block today's stop or close) | 1 |
+| `out of order` | a trade dated before the last trade; a stop that differs from the one in force that day and is dated before the last stop record; a full close dated before a stop record (a stop seen later says the shares were still held). Trades and stops keep their own order, and a dividend dated tomorrow blocks neither | 1 |
+| `role differs from the position` | an add-on under another role | 1 |
 | `no shares held before the ex-date` | a dividend on shares bought on or after the ex-date | 1 |
 
 A bad argument (a wrong ISIN check digit, a date that does not exist) exits 2; a file that cannot be
@@ -153,7 +154,8 @@ Every one of these cost us something real. None is theoretical.
   was transcribed this way.
 - **A stop seen again is not a new event.** The same level is `already recorded`, so `stop_as_of` is
   the day that level was first recorded, not the last day it was seen. A different level is written,
-  also on the same day.
+  also on the same day. Within one day the last write wins: a re-run of that day's older screenshot
+  cannot be told from a real move back, and the next screenshot puts it right.
 - **`--price` is the fill, never the level.** A position we left at a stop was recorded at the stop
   *level* the order carried, not at the price it actually filled at — the two differ by the gap, and
   the note carried the level. A price copied from a daily note or from a stop instruction is not a

@@ -284,7 +284,7 @@ class Episode:
 
     tranches: List[Opened] = field(default_factory=list)
     closes: List[Closed] = field(default_factory=list)
-    stop: Optional[StopSet] = None
+    stops: List[object] = field(default_factory=list)      # StopSet and StopCancelled, in order
     closed: Optional[date] = None
 
     @property
@@ -294,6 +294,16 @@ class Episode:
     @property
     def currency(self):
         return self.tranches[0].currency
+
+    @property
+    def stop(self):
+        """The stop in force, or None."""
+        return self.stop_on(date.max)
+
+    def stop_on(self, day):
+        """The stop in force at the end of `day`, or None."""
+        seen = [e for e in self.stops if e.as_of <= day]
+        return seen[-1] if seen and isinstance(seen[-1], StopSet) else None
 
     @property
     def exit(self):
@@ -337,10 +347,8 @@ def episodes_for(events, isin):
             if abs(current.balance()) <= TOL:
                 current.closed = e.as_of
                 current = None
-        elif isinstance(e, StopSet):
-            current.stop = e
-        elif isinstance(e, StopCancelled):
-            current.stop = None
+        elif isinstance(e, (StopSet, StopCancelled)):
+            current.stops.append(e)
     return episodes
 
 
@@ -459,23 +467,62 @@ def _dividend_refusal(events, candidate):
     return "no shares held before the ex-date", True
 
 
+def _last_date(events, isin, kinds):
+    """Trades keep order among trades and stops among stops; each is read from its own screen."""
+    return max((e.as_of for e in events if e.isin == isin and isinstance(e, kinds)), default=None)
+
+
 def _stop_refusal(events, candidate):
-    episode = open_episode(events, candidate.isin)
-    previous = last_event(events, candidate.isin)
-    stale = previous is not None and candidate.as_of < previous.as_of
-    # A line seen before, arriving after the log has moved on, is a re-run of an earlier session.
-    if candidate in events and (episode is None or stale):
+    """A stop is compared with the one in force on the day it speaks of, not with today's."""
+    day = candidate.as_of
+    current = open_episode(events, candidate.isin)
+    covering = next((e for e in reversed(episodes_for(events, candidate.isin))
+                     if e.opened <= day and (e.closed is None or day <= e.closed)), None)
+    last = _last_date(events, candidate.isin, (StopSet, StopCancelled))
+    if covering is not None:
+        if isinstance(candidate, StopSet) and candidate.currency != covering.currency:
+            return "currency mismatch", True
+        seen = covering.stop_on(day)
+        level = candidate.level if isinstance(candidate, StopSet) else None
+        if level == (seen.level if seen else None):
+            return "already recorded", False
+    # A line written before, for a position closed since, is a re-run of an earlier session.
+    if current is None and candidate in events:
         return "already recorded", False
-    if stale:
+    if last is not None and day < last:
         return "out of order", True
-    if episode is None:
+    if current is None:
         return "no open position", True
-    if isinstance(candidate, StopCancelled):
-        return ("already recorded", False) if episode.stop is None else (None, False)
-    if candidate.currency != episode.currency:
-        return "currency mismatch", True
-    if episode.stop is not None and episode.stop.level == candidate.level:
+    if day < current.opened:
+        return "out of order", True
+    return None, False
+
+
+def _trade_refusal(events, candidate):
+    key = (candidate.as_of, candidate.NAME, candidate.isin)
+    if any((e.as_of, e.NAME, e.isin) == key for e in events):
         return "already recorded", False
+
+    previous = _last_date(events, candidate.isin, (Opened, Closed))
+    if previous is not None and candidate.as_of < previous:
+        return "out of order", True
+
+    episode = open_episode(events, candidate.isin)
+    if isinstance(candidate, Closed):
+        if episode is None:
+            return "no open position", True
+        if candidate.qty.value - episode.balance() > TOL:
+            return "qty exceeds position", True
+        stop_seen = _last_date(events, candidate.isin, (StopSet, StopCancelled))
+        full = episode.balance() - candidate.qty.value <= TOL
+        if full and stop_seen is not None and candidate.as_of < stop_seen:
+            return "out of order", True       # a stop seen later says the shares were still there
+    if episode is not None:
+        if candidate.currency != episode.currency:
+            return "currency mismatch", True
+        if isinstance(candidate, Opened) and candidate.role != episode.tranches[-1].role:
+            return "role differs from the position", True
+
     return None, False
 
 
@@ -489,23 +536,7 @@ def refusal(events, candidate):
         return _dividend_refusal(events, candidate)
     if isinstance(candidate, (StopSet, StopCancelled)):
         return _stop_refusal(events, candidate)
-
-    key = (candidate.as_of, candidate.NAME, candidate.isin)
-    if any((e.as_of, e.NAME, e.isin) == key for e in events):
-        return "already recorded", False
-
-    previous = last_event(events, candidate.isin)
-    if previous is not None and candidate.as_of < previous.as_of:
-        return "out of order", True
-
-    if isinstance(candidate, Closed):
-        episode = open_episode(events, candidate.isin)
-        if episode is None:
-            return "no open position", True
-        if candidate.qty.value - episode.balance() > TOL:
-            return "qty exceeds position", True
-
-    return None, False
+    return _trade_refusal(events, candidate)
 
 
 def write(path, candidate):
