@@ -111,7 +111,8 @@ Two episodes mean a re-entry. A company never held returns `{"isin": "...", "sym
 ```
 
 A count, not a yes/no: entitlement is per share, and a bare `true` invites multiplying by the
-position's *current* size. Inclusive at both ends — on the day of a sale the shares sold still count.
+position's *current* size. Inclusive at both ends — on the day of a sale the shares sold still count,
+unlike `state --on`, which shows the end of that day.
 That is not the test for a dividend, which is paid on the shares held when the day before the ex-date
 ended; `dividend-earned` applies that test itself.
 
