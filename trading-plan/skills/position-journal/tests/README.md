@@ -26,8 +26,10 @@ but describing no position anyone holds.
   `already recorded` is exit 0 so a re-run carries on, while every state refusal is non-zero so the
   flow stops instead of recording a fiction. Also pinned here: an add-on is legal (a second `opened`
   is a tranche, not a duplicate), backdating is allowed only when nothing newer exists for that
-  symbol, and ordering is **per symbol** — another name's later event does not block this one.
-- **`state`** — the fold that must line up with the portfolio state file: tranche sum, weighted
+  company, and ordering is **per company** — another one's later event does not block this one.
+  `TestOrder` holds the rest: trades and stops keep their own order, and an add-on must match the
+  position's role and currency.
+- **`state`** — the portfolio as the log gives it: tranche sum, weighted
   average, `opened` as the *first* tranche, a closed symbol absent, a re-entry showing only the
   current episode, currencies kept apart.
 - **`history`** — never held → `[]`; a closed episode carrying the date and price we left at; an open
