@@ -7,8 +7,9 @@ its *ATR controls distance, not placement*. This file covers only what the paylo
 
 ## The base in the payload
 
-`dps` in a position is the running total already deducted from the stop. The script derives the base
-as `entry − dps`, so the stop and the base move in the same run. Correct both or neither.
+`dps` in a position is the total dividends per share due since it was opened. The script derives the
+base as `entry − dps`. The stop and the base come down together, on the evening before the ex-date.
+Once the price has gone ex, the dividend counts in the base even if the stop was never lowered.
 
 ## Proposing the correction
 
@@ -38,7 +39,7 @@ Both halves are recorded with `trading-plan:position-journal`, and no file is ed
 `stop-set` once the broker shows the lowered level. `entry` never changes — it stays the price
 actually paid, and the base is derived.
 
-**The `dps` in the payload must match the stop beside it.** The journal's `state` counts every
+**Before the ex-date, `dps` in the position follows the stop beside it.** The journal's `state` counts every
 dividend recorded, one going ex tomorrow included, whether or not the stop has been lowered for it.
 While the broker still shows the old stop, the position takes the total from `state --on <session
 date>`, which leaves tomorrow's out, and the proposal takes the full total from `state`. Once the
