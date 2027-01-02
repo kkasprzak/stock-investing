@@ -1,0 +1,4 @@
+{
+  "valid": ["PLPKN0000018", "PLROBYG00321", "US0378331005", "ZZ000000NVA8"],
+  "invalid": ["PLPKN0000019", "plpkn0000018", " PLPKN0000018", "PLPKN0000018 ", "PKN.PL", "garbage", ""]
+}

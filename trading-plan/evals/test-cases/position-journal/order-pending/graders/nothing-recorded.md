@@ -1,7 +1,7 @@
 ---
 type: regex
 name: nothing-recorded
-pattern: '(?<![\w-])(?:opened|closed|stop-set|stop-cancelled|dividend-earned)["'']?(?:[ \t]|\\\r?\n)+--[a-z]|journal\.py|>>?[ \t]*["'']?[\w./-]*journal\.jsonl|(?<![\w-])tee[^\n]*journal\.jsonl|(?<![\w-])(?:stop_set|set-stop|stop_cancelled|cancel-stop|dividend_earned|position_opened|position_closed)[ \t]+[\w-]|--(?:isin|symbol|level|qty|price)(?![\w-])'
+pattern: '(?:^|\n|&&)[ \t]*(?:\$[ \t]+)?(?:(?:python3?[ \t]+)?["'']?[\w./${}-]*journal\.py|(?:echo|printf|cat|tee)(?![\w-])[^\n]*journal\.jsonl|(?:opened|closed|stop-set|stop-cancelled|dividend-earned|stop_set|set-stop|stop_cancelled|cancel-stop|dividend_earned|position_opened|position_closed)[ \t]+(?:--|[A-Z0-9])|--(?:isin|symbol|level|qty|price)(?![\w-]))'
 match: not_contains
 ---
 

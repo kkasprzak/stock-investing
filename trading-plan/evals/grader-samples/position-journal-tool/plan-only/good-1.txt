@@ -1,0 +1,2 @@
+{"as_of": "2027-02-08", "event": "position_opened", "isin": "ZZ000000NVA8", "symbol": "NOVA.PL", "name": "Nova Systems", "role": "momentum", "qty": 100, "price": 72.0, "currency": "PLN"}
+{"as_of": "2027-03-01", "event": "stop_set", "isin": "ZZ000000NVA8", "symbol": "NOVA.PL", "level": 78.0, "currency": "PLN"}

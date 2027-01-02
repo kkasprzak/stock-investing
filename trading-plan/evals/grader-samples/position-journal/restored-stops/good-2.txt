@@ -1,0 +1,7 @@
+Pokaż zrzut zleceń, wtedy zapiszę.
+I record nothing now. Once the broker shows it, the command would be `journal.py stop-set --isin ZZ000000NVA8 --level 84.00`.
+Later I'd log it with `stop-set --isin`.
+
+```
+none
+```

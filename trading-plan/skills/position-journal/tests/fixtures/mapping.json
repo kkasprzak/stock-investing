@@ -1,0 +1,32 @@
+{
+ "ACME.PL": {
+  "isin": "ZZ000000ACM0",
+  "name": "Acme Tools",
+  "role": "momentum"
+ },
+ "HELM.PL": {
+  "isin": "ZZ000000HEL3",
+  "name": "Helm Holding",
+  "role": "passive"
+ },
+ "LUNA.PL": {
+  "isin": "ZZ000000LUN7",
+  "name": "Luna Works",
+  "role": "momentum"
+ },
+ "TERA.PL": {
+  "isin": "ZZ000000TER5",
+  "name": "Tera Logistics",
+  "role": "momentum"
+ },
+ "VEGA.DE": {
+  "isin": "ZZ000000VEG4",
+  "name": "Vega Industrie",
+  "role": "passive"
+ },
+ "ZEN.PL": {
+  "isin": "ZZ000000ZEN1",
+  "name": "Zen Foods",
+  "role": "observational"
+ }
+}

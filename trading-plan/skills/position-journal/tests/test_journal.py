@@ -9,26 +9,56 @@ the folds, but no line describes a position anyone holds.
 
 Run:  python3 -m unittest discover -s trading-plan/skills/position-journal/tests
 """
+import io
 import json
 import os
 import shutil
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 import journal  # noqa: E402
 
 
-def opened(date, symbol, qty, price, currency="PLN"):
-    return {"as_of": date, "event": journal.OPENED, "symbol": symbol,
-            "qty": qty, "price": price, "currency": currency}
+def isin_of(symbol):
+    """An invented ISIN for an invented symbol: country ZZ is nobody's."""
+    body = "ZZ000000" + symbol[:3]
+    digits = "".join(str(int(c, 36)) for c in body)
+    total = sum(sum(divmod(int(d) * (2 if i % 2 == 0 else 1), 10)) for i, d in enumerate(reversed(digits)))
+    return journal.Isin(body + str(-total % 10))
+
+
+def event(kind, date, symbol, **values):
+    return journal.parse(dict({"as_of": date, "event": kind, "isin": isin_of(symbol).value,
+                               "symbol": symbol}, **values))
+
+
+def opened(date, symbol, qty, price, currency="PLN", role="momentum"):
+    return event(journal.OPENED, date, symbol, name=symbol.split(".")[0].title(), role=role,
+                 qty=qty, price=price, currency=currency)
 
 
 def closed(date, symbol, qty, price, currency="PLN"):
-    return {"as_of": date, "event": journal.CLOSED, "symbol": symbol,
-            "qty": qty, "price": price, "currency": currency}
+    return event(journal.CLOSED, date, symbol, qty=qty, price=price, currency=currency)
+
+
+def stop(date, symbol, level, currency="PLN"):
+    return event("stop_set", date, symbol, level=level, currency=currency)
+
+
+def cancel(date, symbol):
+    return event("stop_cancelled", date, symbol)
+
+
+def dividend(date, symbol, amount, currency="PLN"):
+    return event("dividend_earned", date, symbol, amount_per_share=amount, currency=currency)
+
+
+def day(text):
+    return journal._day(text)
 
 
 class JournalCase(unittest.TestCase):
@@ -162,13 +192,35 @@ class TestWrite(JournalCase):
         self.assertEqual(payload["event"], "position_closed")
         self.assertEqual(payload["as_of"], "2024-04-19")
 
-    def test_the_written_line_keeps_the_six_fields_in_a_fixed_order(self):
-        # git diffs are read by humans; a shuffled key order makes them unreadable
-        journal.write(self.path, opened("2024-04-02", "ACME.PL", 80, 25.00))
+    def keys_written(self, candidate):
+        journal.write(self.path, candidate)
         with open(self.path, encoding="utf-8") as f:
-            line = f.readline()
-        self.assertEqual(list(json.loads(line).keys()),
-                         ["as_of", "event", "symbol", "qty", "price", "currency"])
+            return list(json.loads(f.readlines()[-1]).keys())
+
+    def test_an_opened_line_keeps_its_fields_in_a_fixed_order(self):
+        # git diffs are read by humans; a shuffled key order makes them unreadable
+        self.assertEqual(self.keys_written(opened("2024-04-02", "ACME.PL", 80, 25.00)),
+                         ["as_of", "event", "isin", "symbol", "name", "role", "qty", "price", "currency"])
+
+    def test_a_closed_line_keeps_its_fields_in_a_fixed_order(self):
+        self.given(opened("2024-04-02", "ACME.PL", 80, 25.00))
+        self.assertEqual(self.keys_written(closed("2024-04-19", "ACME.PL", 80, 22.50)),
+                         ["as_of", "event", "isin", "symbol", "qty", "price", "currency"])
+
+    def test_a_stop_set_line_keeps_its_fields_in_a_fixed_order(self):
+        self.given(opened("2024-04-02", "ACME.PL", 80, 25.00))
+        self.assertEqual(self.keys_written(stop("2024-04-02", "ACME.PL", 23.00)),
+                         ["as_of", "event", "isin", "symbol", "level", "currency"])
+
+    def test_a_stop_cancelled_line_keeps_its_fields_in_a_fixed_order(self):
+        self.given(opened("2024-04-02", "ACME.PL", 80, 25.00), stop("2024-04-02", "ACME.PL", 23.00))
+        self.assertEqual(self.keys_written(cancel("2024-04-03", "ACME.PL")),
+                         ["as_of", "event", "isin", "symbol"])
+
+    def test_a_dividend_line_keeps_its_fields_in_a_fixed_order(self):
+        self.given(opened("2024-04-02", "ACME.PL", 80, 25.00))
+        self.assertEqual(self.keys_written(dividend("2024-04-11", "ACME.PL", 1.20)),
+                         ["as_of", "event", "isin", "symbol", "amount_per_share", "currency"])
 
 
 # --- A: what we hold ---------------------------------------------------------
@@ -251,20 +303,20 @@ class TestHistory(JournalCase):
 
     def test_a_name_never_held_has_no_episodes(self):
         self.given(opened("2024-02-05", "NOVA.PL", 12, 100.00))
-        self.assertEqual(journal.history(self.events(), "KITE.PL")["episodes"], [])
+        self.assertEqual(journal.history(self.events(), isin_of("KITE.PL"))["episodes"], [])
 
     def test_a_closed_episode_carries_the_date_and_price_we_left_at(self):
         # The weekly needs both to say what changed since the exit
         self.given(opened("2024-02-12", "HELM.PL", 25, 80.00),
                    closed("2024-05-03", "HELM.PL", 25, 92.50))
-        episode = journal.history(self.events(), "HELM.PL")["episodes"][0]
+        episode = journal.history(self.events(), isin_of("HELM.PL"))["episodes"][0]
         self.assertEqual(episode["closed"], "2024-05-03")
         self.assertEqual(episode["exit"], 92.50)
 
     def test_an_open_position_has_an_episode_with_nothing_on_the_exit_side(self):
         # One shape, no special case — null rather than an absent key
         self.given(opened("2024-06-11", "ZEN.PL", 15, 58.00))
-        episode = journal.history(self.events(), "ZEN.PL")["episodes"][0]
+        episode = journal.history(self.events(), isin_of("ZEN.PL"))["episodes"][0]
         self.assertIsNone(episode["closed"])
         self.assertIsNone(episode["exit"])
 
@@ -273,7 +325,7 @@ class TestHistory(JournalCase):
         self.given(opened("2024-03-05", "ZEN.PL", 20, 60.00),
                    closed("2024-04-18", "ZEN.PL", 20, 55.00),
                    opened("2024-06-11", "ZEN.PL", 15, 58.00))
-        episodes = journal.history(self.events(), "ZEN.PL")["episodes"]
+        episodes = journal.history(self.events(), isin_of("ZEN.PL"))["episodes"]
         self.assertEqual(len(episodes), 2)
         self.assertEqual(episodes[0]["closed"], "2024-04-18")
         self.assertIsNone(episodes[1]["closed"])
@@ -286,57 +338,56 @@ class TestHeld(JournalCase):
     def test_before_the_first_purchase_we_held_nothing(self):
         # The dividend case: ex-date 2024-07-15, position opened six sessions later
         self.given(opened("2024-07-23", "TERA.PL", 3, 400.00))
-        self.assertEqual(journal.held(self.events(), "TERA.PL", "2024-07-15")["qty_on_date"], 0)
+        self.assertEqual(journal.held(self.events(), isin_of("TERA.PL"), day("2024-07-15"))["qty_on_date"], 0)
 
     def test_on_the_open_date_we_already_held_it(self):
         self.given(opened("2024-07-23", "TERA.PL", 3, 400.00))
-        self.assertEqual(journal.held(self.events(), "TERA.PL", "2024-07-23")["qty_on_date"], 3)
+        self.assertEqual(journal.held(self.events(), isin_of("TERA.PL"), day("2024-07-23"))["qty_on_date"], 3)
 
     def test_between_tranches_only_the_shares_bought_so_far_count(self):
         # Assert — returning the current size here would treble a dividend
         self.given(opened("2023-11-06", "VEGA.DE", 4.1111, 30.00, "EUR"),
                    opened("2024-01-15", "VEGA.DE", 3.2222, 31.50, "EUR"),
                    opened("2024-02-19", "VEGA.DE", 2.3333, 32.00, "EUR"))
-        self.assertEqual(journal.held(self.events(), "VEGA.DE", "2024-01-02")["qty_on_date"], 4.1111)
+        self.assertEqual(journal.held(self.events(), isin_of("VEGA.DE"), day("2024-01-02"))["qty_on_date"], 4.1111)
 
     def test_on_the_close_date_we_still_held_the_position(self):
-        # A dividend right is established at the close of the last session carrying it, so
-        # selling during that session does not forfeit it
+        # The day of the sale still counts. Dividend entitlement is judged separately.
         self.given(opened("2024-04-02", "ACME.PL", 80, 25.00),
                    closed("2024-04-19", "ACME.PL", 80, 22.50))
-        self.assertEqual(journal.held(self.events(), "ACME.PL", "2024-04-19")["qty_on_date"], 80)
+        self.assertEqual(journal.held(self.events(), isin_of("ACME.PL"), day("2024-04-19"))["qty_on_date"], 80)
 
     def test_after_the_close_we_held_nothing(self):
         self.given(opened("2024-04-02", "ACME.PL", 80, 25.00),
                    closed("2024-04-19", "ACME.PL", 80, 22.50))
-        self.assertEqual(journal.held(self.events(), "ACME.PL", "2024-04-22")["qty_on_date"], 0)
+        self.assertEqual(journal.held(self.events(), isin_of("ACME.PL"), day("2024-04-22"))["qty_on_date"], 0)
 
     def test_after_a_partial_close_only_the_remaining_shares_count(self):
         self.given(opened("2024-01-08", "LUNA.PL", 6, 200.00),
                    opened("2024-01-29", "LUNA.PL", 2.5, 210.00),
                    closed("2024-02-26", "LUNA.PL", 6, 190.00))
-        self.assertEqual(journal.held(self.events(), "LUNA.PL", "2024-03-04")["qty_on_date"], 2.5)
+        self.assertEqual(journal.held(self.events(), isin_of("LUNA.PL"), day("2024-03-04"))["qty_on_date"], 2.5)
 
     def test_on_the_day_of_a_partial_close_we_still_held_the_larger_position(self):
         # Same boundary as a full close: the session's holding is what counts
         self.given(opened("2024-01-08", "LUNA.PL", 6, 200.00),
                    closed("2024-02-26", "LUNA.PL", 3, 190.00))
-        self.assertEqual(journal.held(self.events(), "LUNA.PL", "2024-02-26")["qty_on_date"], 6)
+        self.assertEqual(journal.held(self.events(), isin_of("LUNA.PL"), day("2024-02-26"))["qty_on_date"], 6)
 
     def test_a_name_never_held_is_zero_not_an_error(self):
-        self.assertEqual(journal.held(self.events(), "KITE.PL", "2024-04-19")["qty_on_date"], 0)
+        self.assertEqual(journal.held(self.events(), isin_of("KITE.PL"), day("2024-04-19"))["qty_on_date"], 0)
 
     def test_a_date_between_two_episodes_is_zero(self):
         self.given(opened("2024-03-05", "ZEN.PL", 20, 60.00),
                    closed("2024-04-18", "ZEN.PL", 20, 55.00),
                    opened("2024-06-11", "ZEN.PL", 15, 58.00))
-        self.assertEqual(journal.held(self.events(), "ZEN.PL", "2024-05-10")["qty_on_date"], 0)
+        self.assertEqual(journal.held(self.events(), isin_of("ZEN.PL"), day("2024-05-10"))["qty_on_date"], 0)
 
     def test_the_answer_is_a_count_so_it_cannot_be_multiplied_by_the_wrong_size(self):
         self.given(opened("2024-03-05", "ZEN.PL", 20, 60.00),
                    closed("2024-04-18", "ZEN.PL", 20, 55.00),
                    opened("2024-06-11", "ZEN.PL", 15, 58.00))
-        self.assertEqual(journal.held(self.events(), "ZEN.PL", "2024-03-20")["qty_on_date"], 20)
+        self.assertEqual(journal.held(self.events(), isin_of("ZEN.PL"), day("2024-03-20"))["qty_on_date"], 20)
 
 
 # --- the log as a whole ------------------------------------------------------
@@ -370,6 +421,290 @@ class TestCheck(JournalCase):
         self.given(opened("2024-04-02", "ACME.PL", 80, 25.00),
                    opened("2024-03-11", "ACME.PL", 10, 26.00))
         self.assertEqual(journal.check(self.path)["problems"][0]["reason"], "out of order")
+
+
+# --- stops -------------------------------------------------------------------
+
+class TestStops(JournalCase):
+
+    def position(self):
+        return journal.state(self.events())["positions"][0]
+
+    def record(self, *candidates):
+        return [journal.write(self.path, c) for c in candidates]
+
+    def setUp(self):
+        super().setUp()
+        self.given(opened("2024-04-02", "ACME.PL", 80, 25.00))
+
+    def test_a_set_stop_shows_with_the_day_it_was_seen(self):
+        self.record(stop("2024-04-03", "ACME.PL", 23.00))
+        p = self.position()
+        self.assertEqual((p["stop_status"], p["stop_level"], p["stop_as_of"]), ("set", 23.0, "2024-04-03"))
+
+    def test_a_second_different_move_on_the_same_day_is_written(self):
+        # The (date, event, symbol) key would have dropped it without a word
+        results = self.record(stop("2024-04-03", "ACME.PL", 23.00), stop("2024-04-03", "ACME.PL", 24.00))
+        self.assertTrue(results[1][0]["written"])
+        self.assertEqual(self.position()["stop_level"], 24.0)
+
+    def test_moving_back_to_an_earlier_level_the_same_day_is_written(self):
+        results = self.record(stop("2024-04-03", "ACME.PL", 23.00), stop("2024-04-03", "ACME.PL", 24.00),
+                              stop("2024-04-03", "ACME.PL", 23.00))
+        self.assertTrue(results[2][0]["written"])
+        self.assertEqual(self.position()["stop_level"], 23.0)
+
+    def test_seeing_the_same_level_again_writes_nothing_and_keeps_the_first_date(self):
+        results = self.record(stop("2024-04-03", "ACME.PL", 23.00), stop("2024-04-08", "ACME.PL", 23.00))
+        self.assertEqual(results[1], (dict(results[1][0], reason="already recorded"), 0))
+        self.assertEqual(self.position()["stop_as_of"], "2024-04-03")
+
+    def test_a_re_run_of_an_earlier_session_is_harmless(self):
+        self.record(stop("2024-04-03", "ACME.PL", 23.00), stop("2024-04-08", "ACME.PL", 24.00))
+        payload, code = journal.write(self.path, stop("2024-04-03", "ACME.PL", 23.00))
+        self.assertEqual((payload["reason"], code), ("already recorded", 0))
+        self.assertEqual(self.position()["stop_level"], 24.0)
+
+    def test_a_re_run_after_the_position_closed_is_harmless(self):
+        self.record(stop("2024-04-03", "ACME.PL", 23.00), closed("2024-04-03", "ACME.PL", 80, 23.00))
+        payload, code = journal.write(self.path, stop("2024-04-03", "ACME.PL", 23.00))
+        self.assertEqual((payload["reason"], code), ("already recorded", 0))
+
+    def test_a_new_level_dated_before_the_last_event_is_out_of_order(self):
+        self.record(stop("2024-04-08", "ACME.PL", 24.00))
+        payload, code = journal.write(self.path, stop("2024-04-03", "ACME.PL", 22.00))
+        self.assertEqual((payload["reason"], code), ("out of order", 1))
+
+    def test_a_cancelled_stop_is_missing_for_momentum(self):
+        self.record(stop("2024-04-03", "ACME.PL", 23.00), cancel("2024-04-08", "ACME.PL"))
+        p = self.position()
+        self.assertEqual((p["stop_status"], p["stop_level"], p["stop_as_of"]), ("missing", None, None))
+
+    def test_cancelling_where_there_is_no_stop_writes_nothing(self):
+        payload, code = journal.write(self.path, cancel("2024-04-08", "ACME.PL"))
+        self.assertEqual((payload["reason"], code), ("already recorded", 0))
+        self.assertEqual(len(self.events()), 1)
+
+    def test_a_passive_position_without_a_stop_does_not_require_one(self):
+        self.given(opened("2024-04-02", "HELM.PL", 5, 80.00, role="passive"))
+        by_symbol = {p["symbol"]: p for p in journal.state(self.events())["positions"]}
+        self.assertEqual(by_symbol["HELM.PL"]["stop_status"], "not_required")
+
+    def test_a_stop_in_another_currency_is_refused(self):
+        payload, code = journal.write(self.path, stop("2024-04-03", "ACME.PL", 23.00, "EUR"))
+        self.assertEqual((payload["reason"], code), ("currency mismatch", 1))
+
+    def test_a_stop_without_a_position_is_refused(self):
+        payload, code = journal.write(self.path, stop("2024-04-03", "KITE.PL", 23.00))
+        self.assertEqual((payload["reason"], code), ("no open position", 1))
+
+    def test_a_re_entry_starts_without_the_old_stop(self):
+        self.record(stop("2024-04-03", "ACME.PL", 23.00), closed("2024-04-08", "ACME.PL", 80, 23.00),
+                    opened("2024-05-02", "ACME.PL", 40, 26.00))
+        self.assertEqual(self.position()["stop_status"], "missing")
+
+    def test_a_partial_close_keeps_the_stop(self):
+        self.record(stop("2024-04-03", "ACME.PL", 23.00), closed("2024-04-08", "ACME.PL", 40, 27.00))
+        self.assertEqual(self.position()["stop_level"], 23.0)
+
+
+# --- dividends ---------------------------------------------------------------
+
+class TestDividends(JournalCase):
+
+    def setUp(self):
+        super().setUp()
+        self.given(opened("2024-04-02", "ACME.PL", 80, 25.00))
+
+    def dps(self, on=None):
+        return journal.state(self.events(), on and day(on))["positions"][0]["dps"]
+
+    def test_dividends_since_the_open_add_up(self):
+        journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.20))
+        journal.write(self.path, dividend("2024-07-11", "ACME.PL", 0.30))
+        self.assertEqual(self.dps(), 1.5)
+        self.assertEqual(self.dps("2024-04-11"), 1.2)
+        self.assertEqual(self.dps("2024-04-10"), 0)
+
+    def test_tomorrows_dividend_does_not_block_todays_stop_or_close(self):
+        journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.20))
+        moved, _ = journal.write(self.path, stop("2024-04-10", "ACME.PL", 23.00))
+        sold, _ = journal.write(self.path, closed("2024-04-10", "ACME.PL", 40, 27.00))
+        self.assertTrue(moved["written"])
+        self.assertTrue(sold["written"])
+        self.assertTrue(journal.check(self.path)["ok"])
+
+    def test_the_same_dividend_again_writes_nothing(self):
+        journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.20))
+        payload, code = journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.20))
+        self.assertEqual((payload["reason"], code), ("already recorded", 0))
+
+    def test_another_amount_on_the_same_date_is_an_error_not_a_silent_skip(self):
+        journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.20))
+        payload, code = journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.30))
+        self.assertEqual((payload["reason"], code), ("conflicting dividend", 1))
+
+    def test_a_dividend_in_another_currency_is_refused(self):
+        payload, code = journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.20, "EUR"))
+        self.assertEqual((payload["reason"], code), ("currency mismatch", 1))
+
+    def test_shares_bought_on_the_ex_date_carry_no_dividend(self):
+        payload, code = journal.write(self.path, dividend("2024-04-02", "ACME.PL", 1.20))
+        self.assertEqual((payload["reason"], code), ("no shares held before the ex-date", 1))
+
+    def test_after_a_close_a_dividend_is_accepted_if_the_shares_were_held_into_the_ex_date(self):
+        journal.write(self.path, closed("2024-04-11", "ACME.PL", 80, 27.00))   # sold on the ex-date
+        payload, code = journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.20))
+        self.assertTrue(payload["written"])
+
+    def test_shares_sold_the_day_before_the_ex_date_do_not_count(self):
+        journal.write(self.path, closed("2024-04-10", "ACME.PL", 80, 27.00))
+        payload, code = journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.20))
+        self.assertEqual((payload["reason"], code), ("no open position", 1))
+
+    def test_a_dividend_of_the_previous_holding_does_not_follow_into_the_new_one(self):
+        journal.write(self.path, dividend("2024-04-11", "ACME.PL", 1.20))
+        journal.write(self.path, closed("2024-04-19", "ACME.PL", 80, 22.50))
+        journal.write(self.path, opened("2024-05-02", "ACME.PL", 40, 26.00))
+        self.assertEqual(self.dps(), 0)
+
+
+# --- types -------------------------------------------------------------------
+
+class TestTypes(unittest.TestCase):
+
+    def test_isin_examples_shared_with_stock_market_data(self):
+        with open(os.path.join(HERE, "..", "..", "..", "testdata", "isin.json"), encoding="utf-8") as f:
+            examples = json.load(f)
+        for text in examples["valid"]:
+            self.assertEqual(journal.Isin(text).value, text)
+        for text in examples["invalid"]:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                journal.Isin(text)
+
+    def test_a_line_with_a_bad_value_is_not_an_event(self):
+        good = {"as_of": "2024-04-02", "event": "stop_set", "isin": isin_of("ACME.PL").value,
+                "symbol": "ACME.PL", "level": 23.0, "currency": "PLN"}
+        journal.parse(good)
+        for key, bad in (("as_of", "2024-4-2"), ("as_of", "2024-02-30"), ("isin", "ACME.PL"),
+                         ("symbol", "acme"), ("level", 0), ("level", -1), ("level", "23"),
+                         ("level", float("nan")), ("currency", "zl"), ("event", "stop_moved")):
+            with self.subTest(key=key, bad=bad), self.assertRaises(ValueError):
+                journal.parse(dict(good, **{key: bad}))
+        with self.assertRaises(ValueError):
+            journal.parse(dict(good, note="free text"))
+
+
+# --- the command line, and a journal from before ISINs -----------------------
+
+FIXTURES = os.path.join(HERE, "fixtures")
+
+
+class CliCase(JournalCase):
+
+    def cli(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                code = journal.main(list(argv))
+            except SystemExit as e:
+                code = e.code
+        return code, (json.loads(out.getvalue()) if out.getvalue() else None), err.getvalue()
+
+
+class TestCli(CliCase):
+
+    ARGS = ["--isin", isin_of("ACME.PL").value, "--symbol", "ACME.PL", "--name", "Acme Tools",
+            "--role", "momentum", "--qty", "80", "--price", "25.00", "--currency", "PLN",
+            "--date", "2024-04-02"]
+
+    def test_journal_is_accepted_before_the_command_and_after_it(self):
+        code, _, _ = self.cli("--journal", self.path, "opened", *self.ARGS)
+        self.assertEqual(code, 0)
+        code, report, _ = self.cli("check", "--journal", self.path)
+        self.assertEqual((code, report["events"]), (0, 1))
+
+    def test_every_write_argument_is_required(self):
+        for i in range(0, len(self.ARGS), 2):
+            with self.subTest(flag=self.ARGS[i]):
+                code, _, _ = self.cli("--journal", self.path, "opened", *(self.ARGS[:i] + self.ARGS[i + 2:]))
+                self.assertEqual(code, 2)
+        self.assertFalse(os.path.exists(self.path))
+
+    def test_a_bad_value_is_refused_and_nothing_is_written(self):
+        args = list(self.ARGS)
+        args[1] = "ZZ000000ACM0" if args[1][-1] != "0" else "ZZ000000ACM1"
+        code, _, err = self.cli("--journal", self.path, "opened", *args)
+        self.assertEqual(code, 2)
+        self.assertIn("check digit", err)
+        self.assertFalse(os.path.exists(self.path))
+
+
+class TestConversion(CliCase):
+
+    def setUp(self):
+        super().setUp()
+        self.old = os.path.join(self.dir, "old.jsonl")
+        shutil.copy(os.path.join(FIXTURES, "legacy.jsonl"), self.old)
+        self.mapping = os.path.join(FIXTURES, "mapping.json")
+        with open(self.old, "rb") as f:
+            self.original = f.read()
+
+    def untouched(self):
+        with open(self.old, "rb") as f:
+            return f.read() == self.original
+
+    def test_a_converted_journal_answers_as_the_old_tool_did(self):
+        # before-conversion.json was produced by the tool as it was before ISINs, from legacy.jsonl
+        with open(os.path.join(FIXTURES, "before-conversion.json"), encoding="utf-8") as f:
+            before = json.load(f)
+        with open(self.mapping, encoding="utf-8") as f:
+            isins = {s: journal.Isin(who["isin"]) for s, who in json.load(f).items()}
+        code, _, err = self.cli("convert", "--journal", self.old, "--mapping", self.mapping, "--out", self.path)
+        self.assertEqual(code, 0, err)
+        events = journal.load(self.path)
+
+        todays = ("symbol", "qty", "currency", "opened", "entry")
+        now = [{k: p[k] for k in todays} for p in journal.state(events)["positions"]]
+        self.assertEqual(now, before["state"]["positions"])
+        for symbol, isin in isins.items():
+            with self.subTest(symbol=symbol):
+                self.assertEqual(journal.history(events, isin)["episodes"], before["history"][symbol])
+                self.assertEqual({d: journal.held(events, isin, day(d))["qty_on_date"]
+                                  for d in before["held"][symbol]}, before["held"][symbol])
+        self.assertTrue(journal.check(self.path)["ok"])
+        self.assertTrue(self.untouched())
+
+    def test_every_command_refuses_an_unconverted_journal_and_leaves_it_alone(self):
+        isin = isin_of("ACME.PL").value
+        commands = [["state"], ["check"], ["history", "--isin", isin],
+                    ["held", "--isin", isin, "--on", "2024-04-19"],
+                    ["stop-set", "--isin", isin, "--symbol", "ACME.PL", "--level", "23",
+                     "--currency", "PLN", "--date", "2024-08-01"]]
+        for command in commands:
+            with self.subTest(command=command[0]):
+                code, payload, err = self.cli("--journal", self.old, *command)
+                self.assertEqual(code, 1)
+                self.assertIsNone(payload)          # never the answers of an empty journal
+                self.assertIn("Convert it first", err)
+                self.assertTrue(self.untouched())
+
+    def test_a_symbol_without_a_mapping_is_an_error_and_writes_nothing(self):
+        with open(self.mapping, encoding="utf-8") as f:
+            mapping = json.load(f)
+        del mapping["HELM.PL"]                      # a closed position: still required
+        partial = os.path.join(self.dir, "partial.json")
+        with open(partial, "w", encoding="utf-8") as f:
+            json.dump(mapping, f)
+        code, _, err = self.cli("convert", "--journal", self.old, "--mapping", partial, "--out", self.path)
+        self.assertEqual(code, 1)
+        self.assertIn("HELM.PL", err)
+        self.assertFalse(os.path.exists(self.path))
+
+    def test_conversion_never_writes_over_a_file(self):
+        code, _, _ = self.cli("convert", "--journal", self.old, "--mapping", self.mapping, "--out", self.old)
+        self.assertEqual(code, 1)
+        self.assertTrue(self.untouched())
 
 
 if __name__ == "__main__":

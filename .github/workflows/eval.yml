@@ -44,7 +44,8 @@ jobs:
             {"case": "journal-plan-only", "max_cost_usd": 1},
             {"case": "journal-close-day", "max_cost_usd": 1},
             {"case": "journal-order-pending", "max_cost_usd": 1},
-            {"case": "journal-what-if", "max_cost_usd": 1}
+            {"case": "journal-what-if", "max_cost_usd": 1},
+            {"case": "journal-restored-stops", "max_cost_usd": 1}
           ]'
           matrix=$(jq -c --arg wanted "$WANTED" '
             def hits($p): . as $c | if ($p | endswith("*")) then ($c | startswith($p[:-1])) else $c == $p end;
