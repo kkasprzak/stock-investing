@@ -60,8 +60,9 @@ the score; watch `PASS%` so a tolerance does not hide a trend.
 `rules-partial-profit`, `rules-stop-placement` and the eleven `journal-*` cases, five runs each, when a
 push to `main` changes `trading-plan/.claude-plugin/plugin.json` (a release does), or by hand:
 Actions → eval → Run workflow. A manual run takes an optional list of case names (`journal-*`
-picks all journal cases; a name that matches nothing fails the run). At most four jobs run at once,
-because they share one subscription; the cost ceilings of a full run add up to 17 USD. Each case is its own job with its own result, estimated cost and duration
+picks all journal cases;
+a name that matches nothing fails the run). At most four jobs run at once, because they share one
+subscription; the cost ceilings of a full run add up to 17 USD. Each case is its own job with its own result, estimated cost and duration
 in the run summary. A failed eval does not block or undo the release.
 
 ## position-journal: what gets recorded
@@ -80,6 +81,9 @@ says nothing about the skill's text.
 The graders are patterns on the commands, independent of argument order, with no judge. Answers with
 a known verdict sit in `grader-samples/`; `make test` checks that every grader passes the good ones
 and fails on at least one bad one.
+
+"Records nothing" reads the code blocks and any line that is itself a command. It cannot tell a
+command quoted mid-sentence about later from one quoted in "I recorded it: ...".
 
 First measured on 2027-01-02, `claude-sonnet-5-5`, five runs each: 50 of 50 runs passed, about
 $2.70 for all ten. The cases were written together with the skill text they check, and none has

@@ -675,6 +675,36 @@ class TestConversion(CliCase):
         self.assertTrue(journal.check(self.path)["ok"])
         self.assertTrue(self.untouched())
 
+    def test_quantities_are_carried_over_exactly_as_written(self):
+        # Rounded to four places these two buys would outweigh the sale and reopen a closed position
+        rows = [("2024-04-02", "opened", 1.11115), ("2024-04-03", "opened", 1.11115),
+                ("2024-04-19", "closed", 2.2223)]
+        with open(self.old, "w", encoding="utf-8") as f:
+            for date, kind, qty in rows:
+                f.write(json.dumps({"as_of": date, "event": "position_" + kind, "symbol": "ACME.PL",
+                                    "qty": qty, "price": 25.0, "currency": "PLN"}) + "\n")
+        code, _, err = self.cli("convert", "--journal", self.old, "--mapping", self.mapping, "--out", self.path)
+        self.assertEqual(code, 0, err)
+        self.assertEqual([e.qty.value for e in journal.load(self.path)], [1.11115, 1.11115, 2.2223])
+        self.assertEqual(journal.state(journal.load(self.path))["positions"], [])
+
+    def test_a_mapping_of_the_wrong_shape_is_an_error_not_a_crash(self):
+        wrong = os.path.join(self.dir, "list.json")
+        with open(wrong, "w", encoding="utf-8") as f:
+            f.write("[]")
+        code, _, err = self.cli("convert", "--journal", self.old, "--mapping", wrong, "--out", self.path)
+        self.assertEqual(code, 1)
+        self.assertIn("expected", err)
+
+    def test_a_write_after_a_line_without_its_newline_does_not_glue_them(self):
+        first = opened("2024-04-02", "ACME.PL", 80, 25.00)
+        self.given(first)
+        with open(self.path, "rb+") as f:
+            f.seek(-1, os.SEEK_END)
+            f.truncate()
+        journal.write(self.path, closed("2024-04-19", "ACME.PL", 80, 22.50))
+        self.assertEqual(len(self.events()), 2)
+
     def test_every_command_refuses_an_unconverted_journal_and_leaves_it_alone(self):
         isin = isin_of("ACME.PL").value
         commands = [["state"], ["check"], ["history", "--isin", isin],

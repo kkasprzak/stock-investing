@@ -121,13 +121,13 @@ class Price:
 
 @dataclass(frozen=True)
 class Quantity:
-    """A number of shares; fractional ones exist."""
+    """A number of shares; fractional ones exist. A number read from the file is kept as written:
+    rounding it there could leave open a position that was closed."""
 
     value: float
 
     def __post_init__(self):
-        object.__setattr__(self, "value", _count(_positive("quantity", self.value)))
-        _positive("quantity", self.value)       # rounding must not leave nothing
+        _positive("quantity", self.value)
 
 
 class Role(Enum):
@@ -264,7 +264,14 @@ def load(path):
 
 def append(path, event):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    unfinished = False                      # a last line without its newline, from a hand edit
+    if os.path.exists(path) and os.path.getsize(path):
+        with open(path, "rb") as f:
+            f.seek(-1, os.SEEK_END)
+            unfinished = f.read(1) != b"\n"
     with open(path, "a", encoding="utf-8") as f:
+        if unfinished:
+            f.write("\n")
         f.write(json.dumps(serialise(event), ensure_ascii=False) + "\n")
 
 
@@ -555,6 +562,8 @@ def convert(source, mapping_path, out):
         raise JournalError("{} already exists; conversion only creates a new file".format(out))
     with open(mapping_path, encoding="utf-8") as f:
         mapping = json.load(f)
+    if not isinstance(mapping, dict):
+        raise JournalError('{}: expected {{"SYMBOL": {{"isin": ..., "name": ..., "role": ...}}}}'.format(mapping_path))
     lines = _lines(source)
     for i, line in lines:
         if not _is_legacy(line) or "symbol" not in line:
@@ -571,6 +580,11 @@ def convert(source, mapping_path, out):
             events.append(parse(dict(line, **{k: who[k] for k in extra})))
         except (KeyError, TypeError, ValueError) as e:
             raise JournalError("{} line {} ({}): {}".format(source, i, line["symbol"], e))
+    for (i, line), event in zip(lines, events):
+        written = serialise(event)
+        changed = sorted(k for k, v in line.items() if written[k] != v)
+        if changed:
+            raise JournalError("{} line {}: conversion would change {}".format(source, i, ", ".join(changed)))
     problems = replay(events)
     if problems:
         raise JournalError("the converted log breaks the write rules: {}".format(json.dumps(problems)))
@@ -603,7 +617,7 @@ FLAGS: Dict[str, Tuple[str, object]] = {
     "--symbol": ("symbol", Symbol),
     "--name": ("name", Name),
     "--role": ("role", Role),
-    "--qty": ("qty", lambda t: Quantity(float(t))),
+    "--qty": ("qty", lambda t: Quantity(_count(float(t)))),      # typed by a person: 4 places
     "--price": ("price", lambda t: Price(float(t))),
     "--level": ("level", lambda t: Price(float(t))),
     "--amount-per-share": ("amount_per_share", lambda t: Price(float(t))),

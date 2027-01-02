@@ -104,7 +104,7 @@ live: check
 # there would share an environment with the job's credential.
 evals-tool: check
 	@claude plugin eval $(PLUGIN) --eval-dir evals-tool \
-	    --allow-tools "Bash(python3 *journal.py *)" --ablation none --scaffold \
+	    --allow-tools "Bash(python3 $(CURDIR)/trading-plan/skills/position-journal/scripts/journal.py *)" --ablation none --scaffold \
 	    --runs $(RUNS) --max-cost-usd $(MAX_COST) --judge-model $(JUDGE_MODEL) \
 	    --concurrency $(CONCURRENCY) --keep-temp --no-publish --output-dir $(TOOL_OUT)/results $(CASE_FLAG); \
 	  status=$$?; $(EXTRACT) $(TOOL_OUT)/results $(TOOL_OUT)/runs; exit $$status
