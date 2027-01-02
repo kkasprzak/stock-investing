@@ -43,8 +43,8 @@ dividend recorded, one going ex tomorrow included, whether or not the stop has b
 While the broker still shows the old stop, the position takes the total from `state --on <session
 date>`, which leaves tomorrow's out, and the proposal takes the full total from `state`. Once the
 lowered stop is recorded, the position takes the full total. If the stop was never lowered and the
-price has already gone ex, `--on` counts the dividend too — rightly, since it is due: pass it in `dps`
-and propose the missed correction.
+price has already gone ex, `--on` counts the dividend too — rightly, since it is due: pass it in `dps`;
+the stop stays where it is, the evening for the correction has passed.
 
 ## The two windows
 
