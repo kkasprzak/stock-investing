@@ -385,7 +385,9 @@ def _isins(events):
 
 
 def state(events, on=None):
-    """A — what we hold. `on` limits the dividends counted to those gone ex by that day."""
+    """A — what we hold. With `on`, what we held when that day ended: only events dated up to it."""
+    if on is not None:
+        events = [e for e in events if e.as_of <= on]
     positions = []
     for isin in _isins(events):
         episode = open_episode(events, isin)
@@ -393,8 +395,7 @@ def state(events, on=None):
             continue
         latest = episode.tranches[-1]
         stop = episode.stop
-        dps = sum(d.amount_per_share.value for d in dividends(events, isin, episode)
-                  if on is None or d.as_of <= on)
+        dps = sum(d.amount_per_share.value for d in dividends(events, isin, episode))
         positions.append({
             "symbol": latest.symbol.value,
             "isin": isin.value,
@@ -678,7 +679,7 @@ def build_parser():
 
     s = sub.add_parser("state", parents=[shared], help="what we hold, folded from the log")
     s.add_argument("--on", type=_arg(_day), metavar="YYYY-MM-DD",
-                   help="count only dividends gone ex by this day")
+                   help="the portfolio as it stood when this day ended")
     sub.add_parser("check", parents=[shared], help="validate the whole log")
 
     h = sub.add_parser("history", parents=[shared], help="every episode for one company")
