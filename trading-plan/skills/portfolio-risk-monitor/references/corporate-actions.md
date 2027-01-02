@@ -33,8 +33,16 @@ Two failure modes this closes, both of which look reasonable one step at a time:
 - **The double correction.** The same ex-date read off a carry-forward two evenings running takes the
   stop down twice. Each step passes the invariant on its own; only the date refuses the second.
 
-Discharge it as **one edit of two fields** in `portfolio.md`: the new `current_stop`, and `dps` raised
-by the DPS. `entry` never changes — it stays the price actually paid, and the base is derived.
+Both halves are recorded with `trading-plan:position-journal`, and no file is edited by hand:
+`dividend-earned` with the ex-date, in the evening after the last session carrying the right, then
+`stop-set` once the broker shows the lowered level. `entry` never changes — it stays the price
+actually paid, and the base is derived.
+
+**The `dps` in the payload must match the stop beside it.** The journal's `state` counts every
+dividend recorded, one going ex tomorrow included, whether or not the stop has been lowered for it.
+While the broker still shows the old stop, the position takes the total from `state --on <session
+date>`, which leaves tomorrow's out, and the proposal takes the full total from `state`. Once the
+lowered stop is recorded, the position takes the full total.
 
 ## The two windows
 

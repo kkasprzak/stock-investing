@@ -486,10 +486,11 @@ def _stop_refusal(events, candidate):
         level = candidate.level if isinstance(candidate, StopSet) else None
         if level == (seen.level if seen else None):
             return "already recorded", False
-    # A line written before, for a position closed since, is a re-run of an earlier session.
-    if current is None and candidate in events:
+    stale = last is not None and day < last
+    # A line written before, which the log has since moved past, is a re-run of an earlier session.
+    if candidate in events and (current is None or stale):
         return "already recorded", False
-    if last is not None and day < last:
+    if stale:
         return "out of order", True
     if current is None:
         return "no open position", True

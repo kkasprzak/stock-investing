@@ -104,6 +104,8 @@ environment, so they run only by hand: `make evals-tool`.
 Measured on 2027-01-02 with the tool as written: all twelve 5 of 5, about $5.10. The eleven text
 cases the same day: 54 of 55, then `restored-stops` 5 of 5 after one line in the skill (one answer
 to a Polish message had come back in Russian).
+The tool suite was repeated after review changed the write rules: twelve of twelve, 5 of 5, about
+$5.10.
 
 ## Which model runs what
 

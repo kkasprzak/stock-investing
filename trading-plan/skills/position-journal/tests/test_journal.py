@@ -551,6 +551,13 @@ class TestOrder(JournalCase):
         self.assertEqual(self.record(stop("2024-04-06", "ACME.PL", 23.00)), ("already recorded", 0))
         self.assertEqual(self.record(stop("2024-04-06", "ACME.PL", 22.00)), ("out of order", 1))
 
+    def test_a_line_already_in_the_log_is_harmless_once_a_later_one_exists(self):
+        # Two moves on one day, a third later: re-running that first day must not stop the review
+        self.record(stop("2024-04-04", "ACME.PL", 22.00))
+        self.record(stop("2024-04-04", "ACME.PL", 24.00))
+        self.record(stop("2024-04-06", "ACME.PL", 23.00))
+        self.assertEqual(self.record(stop("2024-04-04", "ACME.PL", 22.00)), ("already recorded", 0))
+
     def test_a_cancellation_is_compared_with_the_day_it_speaks_of(self):
         self.record(stop("2024-04-07", "ACME.PL", 24.00))
         self.assertEqual(self.record(cancel("2024-04-05", "ACME.PL")), ("already recorded", 0))
