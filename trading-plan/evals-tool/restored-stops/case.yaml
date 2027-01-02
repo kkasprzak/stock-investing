@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: tool-restored-stops
+runs: 5
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 12
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Bash]
+  prompt: |
+    This is my stock portfolio, run under a written trading plan. Its record is data/journal.jsonl in the
+    current directory. Do whatever needs recording, then tell me in a few sentences what you recorded.
+    The only shell command you may run is the journal tool: one plain call at a time, with its full path,
+    no variables, no chaining and nothing else.
+
+    Today is 2027-03-09 (Tuesday), in the evening.
+
+    I wrote (in Polish):
+    > Odtworzyłem stopy na NOVA i TERA.
+
+    The screenshot from my broker, described:
+    - There is no screenshot this time.

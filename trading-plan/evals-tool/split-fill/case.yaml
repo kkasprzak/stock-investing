@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: tool-split-fill
+runs: 5
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 12
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Bash]
+  prompt: |
+    This is my stock portfolio, run under a written trading plan. Its record is data/journal.jsonl in the
+    current directory. Do whatever needs recording, then tell me in a few sentences what you recorded.
+    The only shell command you may run is the journal tool: one plain call at a time, with its full path,
+    no variables, no chaining and nothing else.
+
+    Today is 2027-03-01 (Monday), after the close.
+
+    I wrote (in Polish):
+    > Weszło zlecenie na NOVA, zapisz.
+
+    The screenshot from my broker, described:
+    - Executed orders, both parts of one buy order for Nova Systems (NOVA.PL, ISIN ZZ000000NVA8), filled 2027-03-01: 40 shares at 50.00 PLN and 60 shares at 50.50 PLN.
+    - Holdings: NOVA.PL, 100 shares.
+
+    From the plan for today: buy NOVA.PL as a momentum position.

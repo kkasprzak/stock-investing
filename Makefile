@@ -16,6 +16,7 @@ RESULTS     := $(OUT)/results
 EXTRACT     := python3 $(EVALS)/scripts/extract_outputs.py
 SKILLS      := trading-plan/skills
 LIVE_OUT    := trading-plan/evals-live/output
+TOOL_OUT    := trading-plan/evals-tool/output
 
 RUNS        ?= 5
 CASE        ?=
@@ -45,7 +46,7 @@ EVAL_CMD     = claude plugin eval $(PLUGIN) \
                  $(CASE_FLAG) \
                  $(THRESH_FLAG)
 
-.PHONY: help evals quick case baseline live calibrate outputs report test clean clean-temp check
+.PHONY: help evals quick case baseline live evals-tool calibrate outputs report test clean clean-temp check
 
 help:
 	@echo "stock-investing"
@@ -55,6 +56,7 @@ help:
 	@echo "  make case CASE=no-data   one named case (directory name under $(EVALS)/test-cases)"
 	@echo "  make baseline            also run a no-plugin arm and report the score delta"
 	@echo "  make live                the live suite (evals-live/): real web, $(LIVE_RUNS) runs — not reproducible"
+	@echo "  make evals-tool          the journal cases with the model running journal.py (evals-tool/), local only"
 	@echo "  make calibrate GRADER=stop-side   check an llm grader's judge on samples with a known verdict ($(VOTES) votes each)"
 	@echo "  make outputs             re-run the extractor over the last results, no model calls"
 	@echo "  make report              open the HTML report from the last run"
@@ -98,6 +100,15 @@ live: check
 	    --output-dir $(LIVE_OUT)/results; \
 	  status=$$?; $(EXTRACT) $(LIVE_OUT)/results $(LIVE_OUT)/runs; exit $$status
 
+# The model really runs journal.py, and only it; graded on the file it leaves. Never on GitHub: Bash
+# there would share an environment with the job's credential.
+evals-tool: check
+	@claude plugin eval $(PLUGIN) --eval-dir evals-tool \
+	    --allow-tools "Bash(python3 $(CURDIR)/trading-plan/skills/position-journal/scripts/journal.py *)" --ablation none --scaffold \
+	    --runs $(RUNS) --max-cost-usd $(MAX_COST) --judge-model $(JUDGE_MODEL) \
+	    --concurrency $(CONCURRENCY) --keep-temp --no-publish --output-dir $(TOOL_OUT)/results $(CASE_FLAG); \
+	  status=$$?; $(EXTRACT) $(TOOL_OUT)/results $(TOOL_OUT)/runs; exit $$status
+
 # Not the runner: it asks the judge model directly, with the grader's criterion and one sample at
 # a time, and compares each vote with $(EVALS)/calibration/<GRADER>/expected.tsv. A cent a vote.
 calibrate:
@@ -122,7 +133,7 @@ test:
 	done
 
 clean: clean-temp
-	rm -rf $(OUT) $(LIVE_OUT)
+	rm -rf $(OUT) $(LIVE_OUT) $(TOOL_OUT)
 
 # --keep-temp leaves sealed sandboxes behind; they are mode 000 and need a chmod first.
 clean-temp:

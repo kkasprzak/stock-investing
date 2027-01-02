@@ -69,7 +69,7 @@ Where each number comes from:
 
 | field | source |
 | --- | --- |
-| `qty` `entry` `dps` | `portfolio.md` |
+| `qty` `entry` `dps` | `trading-plan:position-journal` `state`; `dps` only as far as the stop beside it reflects it (`references/corporate-actions.md`) |
 | `stop` | the **live** pending stop from the account read — on drift the risk is the level in the market, not ours |
 | `price` | last **closed** close from the market-data layer, never a forming candle |
 | `atr` | Wilder ATR on that same interval, from the market-data layer — **never computed here** |
@@ -177,7 +177,7 @@ entry twice is `already recorded`, not an error. `--ledger FILE` overrides, as f
   before quoting any number from that run.
 - **`totals_complete: false`** — the totals understate the book. Carry that into the note; never
   present them as whole.
-- **`inputs`** echoes what you passed. Check it against `portfolio.md` before using the output: you
+- **`inputs`** echoes what you passed. Check it against `position-journal state` before using the output: you
   transcribed those numbers, and nothing else in the chain will catch a slip.
 
 ## This skill never

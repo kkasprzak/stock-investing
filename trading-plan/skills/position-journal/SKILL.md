@@ -31,7 +31,8 @@ Record what the broker shows has happened, never what someone intends, asks or p
 | a question, a what-if | nothing |
 
 A stop is recorded only from what the broker shows (a screenshot or an equivalent listing). Words
-alone ("I put the stops back") are not evidence: ask for the screenshot.
+alone ("I put the stops back") are not evidence: ask for the screenshot, in the language the user
+wrote in.
 
 Each position has a role. `momentum` requires a stop; `passive` and `observational` may have none.
 A missing stop on those is not a cancellation unless one was on record.
@@ -52,13 +53,15 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py stop-cancelled --isin ZZ000000TRA
 python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py dividend-earned --isin ZZ000000TRA3 --symbol TERA.PL --amount-per-share 1.20 --currency PLN --date 2024-04-11
 
 python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py state   [--on 2024-07-15]
-python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py history --symbol HELM.PL
-python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py held    --symbol TERA.PL --on 2024-07-15
+python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py history --isin ZZ000000HLM6
+python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py held    --isin ZZ000000TRA3 --on 2024-07-15
 
 python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py check                      # replay the whole log through the write rules
 ```
 
-The ISIN identifies the company; the symbol is there to be read. Every write argument is required.
+The ISIN identifies the company — `history` and `held` are asked by it — and the symbol is there to be
+read. A broker ticker is turned into its ISIN with `trading-plan:stock-market-data`, or read off
+`state`. Every write argument is required.
 `--currency` has no default — a EUR position silently read as PLN is a mistake nobody sees. `--date`
 is never taken from the clock: a trade's date is the day of the trade, a stop's is the day the broker
 shows it (or shows it gone), a dividend's is the ex-date.
@@ -91,42 +94,49 @@ be a number that looks right.
 possibly added to, closed.
 
 ```json
-{"symbol": "ZEN.PL", "episodes": [
+{"isin": "ZZ000000ZEN1", "symbol": "ZEN.PL", "episodes": [
   {"opened": "2024-03-05", "closed": "2024-04-18", "exit": 55.0, "currency": "PLN"},
   {"opened": "2024-06-11", "closed": null,        "exit": null, "currency": "PLN"}]}
 ```
 
-Two episodes mean a re-entry. A name never held returns `{"symbol": "...", "episodes": []}` — an
-empty list, never an error.
+Two episodes mean a re-entry. A company never held returns `{"isin": "...", "symbol": null, "episodes": []}`
+— an empty list, never an error.
 
 **`held`** — how many shares on a date.
 
 ```json
-{"symbol": "TERA.PL", "on": "2024-07-15", "qty_on_date": 0}
-{"symbol": "VEGA.DE", "on": "2024-01-02", "qty_on_date": 4.1111}
+{"isin": "ZZ000000TRA3", "symbol": "TERA.PL", "on": "2024-07-15", "qty_on_date": 0}
+{"isin": "ZZ000000VGA2", "symbol": "VEGA.DE", "on": "2024-01-02", "qty_on_date": 4.1111}
 ```
 
 A count, not a yes/no: entitlement is per share, and a bare `true` invites multiplying by the
-position's *current* size. Inclusive at both ends — on the close date the answer is the quantity
-held, because a dividend right is established at the close of the last session carrying it.
+position's *current* size. Inclusive at both ends — on the day of a sale the shares sold still count.
+That is not the test for a dividend, which is paid on the shares held when the day before the ex-date
+ended; `dividend-earned` applies that test itself.
 
 **writes** — `written`, the echo of the call, and on a refusal the reason.
 
 ```json
-{"written": true,  "event": "position_closed", "symbol": "ACME.PL", "as_of": "2024-04-19"}
-{"written": false, "reason": "already recorded", "event": "position_closed", "symbol": "ACME.PL", "as_of": "2024-04-19"}
-{"written": false, "reason": "no open position", "event": "position_closed", "symbol": "ACME.PL",
- "as_of": "2024-04-19", "last_event": "position_closed 2024-04-19"}
+{"written": true,  "event": "position_closed", "isin": "ZZ000000ACM0", "symbol": "ACME.PL", "as_of": "2024-04-19"}
+{"written": false, "reason": "already recorded", "event": "position_closed", "isin": "ZZ000000ACM0",
+ "symbol": "ACME.PL", "as_of": "2024-04-19"}
+{"written": false, "reason": "no open position", "event": "position_closed", "isin": "ZZ000000ACM0",
+ "symbol": "ACME.PL", "as_of": "2024-04-19", "last_event": "position_closed 2024-04-19"}
 ```
 
 | refusal | meaning | exit |
 | --- | --- | --- |
 | `already recorded` | the same fact is already in the log | **0** — a re-run is harmless, carry on |
-| currency mismatch | a stop or dividend in another currency than the position | 1 |
+| currency mismatch | a trade, stop or dividend in another currency than the position | 1 |
 | conflicting dividend | a second dividend with the same date and another amount | 1 |
 | `no open position` | an event for a name we do not hold (a dividend after a close is accepted if the shares were held at the end of the day before the ex-date) | 1 |
 | `qty exceeds position` | closing more shares than the episode still holds | 1 |
-| `out of order` | dated before that symbol's last event (a dividend dated tomorrow does not block today's stop or close) | 1 |
+| `out of order` | a trade dated before the last trade; a stop that differs from the one in force that day and is dated before the last stop record; a full close dated before a stop record (a stop seen later says the shares were still held). Trades and stops keep their own order, and a dividend dated tomorrow blocks neither | 1 |
+| `role differs from the position` | an add-on under another role | 1 |
+| `no shares held before the ex-date` | a dividend on shares bought on or after the ex-date | 1 |
+
+A bad argument (a wrong ISIN check digit, a date that does not exist) exits 2; a file that cannot be
+read as a journal exits 1 with the reason on stderr. Nothing is written in either case.
 
 The exit code is the contract: **0 means carry on, non-zero means stop.** A state refusal is not the
 log being difficult — it means the screenshot was read wrong, and the next step would record a
@@ -137,11 +147,15 @@ fiction.
 Every one of these cost us something real. None is theoretical.
 
 - **A split order is two fills, and the second one vanishes silently.** The duplicate key is
-  `(date, event, symbol)`, so a second fill of the same order on the same session reads as a re-run:
+  `(date, event, isin)`, so a second fill of the same order on the same session reads as a re-run:
   `already recorded`, **exit 0**, nothing written, flow carries on. Recording `30 @ 25.00` then
   `50 @ 25.10` leaves a 30-share position and no warning. **Collapse the fills first** — one event
-  per `(date, symbol, direction)`, quantity summed, price the weighted average. The whole backfill
+  per `(date, company, direction)`, quantity summed, price the weighted average. The whole backfill
   was transcribed this way.
+- **A stop seen again is not a new event.** The same level is `already recorded`, so `stop_as_of` is
+  the day that level was first recorded, not the last day it was seen. A different level is written,
+  also on the same day. Within one day the last write wins: a re-run of that day's older screenshot
+  cannot be told from a real move back, and the next screenshot puts it right.
 - **`--price` is the fill, never the level.** A position we left at a stop was recorded at the stop
   *level* the order carried, not at the price it actually filled at — the two differ by the gap, and
   the note carried the level. A price copied from a daily note or from a stop instruction is not a
@@ -161,6 +175,22 @@ Every one of these cost us something real. None is theoretical.
   here can answer "did the plan execute" — that belongs to the daily note, which records a
   disposition *with its reason*, and a reason is exactly what a log of what happened cannot hold.
 
+## A journal written before ISINs
+
+Every command refuses it, reads included, and leaves it alone — it is never read as empty. Convert it
+into a new file, saying who each symbol is; the old file stays:
+
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py convert --journal data/journal.jsonl --mapping who.json --out data/journal-isin.jsonl
+```
+
+```json
+{"NOVA.PL": {"isin": "ZZ000000NVA8", "name": "Nova Systems", "role": "momentum"}}
+```
+
+The mapping must cover every symbol in the file, closed positions included. The ISINs and roles are
+the user's to give; do not guess them.
+
 ## The journal file (`data/journal.jsonl`)
 
 One event per line, chronological, fixed key order so a diff stays readable:
@@ -176,3 +206,7 @@ One event per line, chronological, fixed key order so a diff stays readable:
 Five event types, no free text and no metadata about the data. Lines are never edited and never
 deleted; a mistake is corrected by appending, and `check` replays the whole file through the same
 rules the write path uses — one copy of the invariant, so the two cannot drift.
+
+Some mistakes cannot be corrected by appending, a dividend recorded with the wrong amount among them:
+the tool refuses a second amount for the same date. Say that the record still holds the old figure;
+never edit the file by hand and do not suggest it.

@@ -1,0 +1,15 @@
+{"as_of": "2023-11-06", "event": "position_opened", "symbol": "VEGA.DE", "qty": 4.1111, "price": 30.0, "currency": "EUR"}
+{"as_of": "2024-01-08", "event": "position_opened", "symbol": "LUNA.PL", "qty": 6, "price": 200.0, "currency": "PLN"}
+{"as_of": "2024-01-15", "event": "position_opened", "symbol": "VEGA.DE", "qty": 3.2222, "price": 31.5, "currency": "EUR"}
+{"as_of": "2024-01-29", "event": "position_opened", "symbol": "LUNA.PL", "qty": 2.5, "price": 210.0, "currency": "PLN"}
+{"as_of": "2024-02-12", "event": "position_opened", "symbol": "HELM.PL", "qty": 25, "price": 80.0, "currency": "PLN"}
+{"as_of": "2024-02-19", "event": "position_opened", "symbol": "VEGA.DE", "qty": 2.3333, "price": 32.0, "currency": "EUR"}
+{"as_of": "2024-02-26", "event": "position_closed", "symbol": "LUNA.PL", "qty": 6, "price": 190.0, "currency": "PLN"}
+{"as_of": "2024-03-05", "event": "position_opened", "symbol": "ZEN.PL", "qty": 20, "price": 60.0, "currency": "PLN"}
+{"as_of": "2024-04-02", "event": "position_opened", "symbol": "ACME.PL", "qty": 80, "price": 25.0, "currency": "PLN"}
+{"as_of": "2024-04-18", "event": "position_closed", "symbol": "ZEN.PL", "qty": 20, "price": 55.0, "currency": "PLN"}
+{"as_of": "2024-04-19", "event": "position_closed", "symbol": "ACME.PL", "qty": 80, "price": 22.5, "currency": "PLN"}
+{"as_of": "2024-05-03", "event": "position_closed", "symbol": "HELM.PL", "qty": 25, "price": 92.5, "currency": "PLN"}
+{"as_of": "2024-06-11", "event": "position_opened", "symbol": "ZEN.PL", "qty": 15, "price": 58.0, "currency": "PLN"}
+{"as_of": "2024-06-11", "event": "position_closed", "symbol": "VEGA.DE", "qty": 9.6666, "price": 35.25, "currency": "EUR"}
+{"as_of": "2024-07-23", "event": "position_opened", "symbol": "TERA.PL", "qty": 3, "price": 400.0, "currency": "PLN"}

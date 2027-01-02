@@ -6,3 +6,4 @@ __pycache__/
 trading-plan/evals/output/
 *.local.mk
 trading-plan/evals-live/output/
+trading-plan/evals-tool/output/
