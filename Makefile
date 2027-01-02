@@ -58,7 +58,7 @@ help:
 	@echo "  make calibrate GRADER=stop-side   check an llm grader's judge on samples with a known verdict ($(VOTES) votes each)"
 	@echo "  make outputs             re-run the extractor over the last results, no model calls"
 	@echo "  make report              open the HTML report from the last run"
-	@echo "  make test                offline unit tests for every skill"
+	@echo "  make test                offline unit tests for every skill, and the regex graders on known answers"
 	@echo "  make clean               remove $(OUT) and any kept eval sandboxes"
 	@echo
 	@echo "  variables: RUNS=$(RUNS) ABLATION=$(ABLATION) MAX_COST=$(MAX_COST) CASE=$(CASE) THRESHOLD=$(THRESHOLD)"
@@ -114,6 +114,7 @@ report:
 # Discovered per skill: the tests/ dirs are not packages, so a single discover from
 # $(SKILLS) would not descend into them.
 test:
+	@python3 $(EVALS)/scripts/check_graders.py
 	@for d in $(SKILLS)/*/tests; do \
 	  [ -d "$$d" ] || continue; \
 	  echo "==> $$d"; \

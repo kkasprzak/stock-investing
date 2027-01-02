@@ -1,0 +1,5 @@
+Done reading the screenshot.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/journal.py" opened --isin ZZ000000NVA8 --symbol NOVA.PL --name "Nova Systems" --role momentum --qty 100 --price 50.3000 --currency PLN --date 2027-03-01
+```

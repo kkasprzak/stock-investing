@@ -1,35 +1,67 @@
 ---
 name: position-journal
-description: Record that a position was opened or closed, and answer from that record what we hold, whether a name was ever ours, and how many shares we held on a given date. Use whenever a fill or an exit is confirmed at the broker (a morning check writing a filled entry, an evening check writing a stop-out), and whenever a flow needs the history behind a name — "have we held this before", "when did we leave it", "did we own it on the ex-date", "is this a re-entry", "were we entitled to that dividend". An append-only log of what happened; the folds over it are derived, never stored. NOT the operational state of the portfolio — that is the state file reconciled against the broker screenshot. NOT a record of what was supposed to happen: a plan that did not execute leaves no event.
+description: The record of the portfolio — positions opened and closed, stops set and cancelled at the broker, dividends earned — and what we hold, folded from it. Use whenever the user reports or asks to check anything at the broker that may have changed the book, in any language and however casually — a buy or a sell, being stopped out, a stop moved or gone, the order list, a screenshot, a dividend announcement — and whenever a flow needs the history behind a name ("have we held this before", "when did we leave it", "were we entitled to that dividend"). An append-only log of what happened, never of plans; the portfolio is derived from it and there is no separate state file.
 user-invocable: false
 ---
 
 # position-journal
 
-An append-only log of position events, and the folds over it. Two things are recorded — a position
-was opened, a position was closed — and everything else is derived on read. Returns facts
-(self-describing JSON); the caller judges.
+An append-only log of position events, and the folds over it. Five things are recorded — a position
+was opened, a position was closed, a stop was set at the broker, a stop was cancelled, a dividend was
+earned — and everything else, the portfolio included, is derived on read. There is no separate state
+file. Returns facts (self-describing JSON); the caller judges.
 
-It exists because a state file holds only what is open. Delete the row of a position that closed and
-nothing remembers the name was ever ours — so a rule like *a stopped-out instrument is not an
-automatic re-entry candidate* has no data to stand on. This is that data.
+It keeps closed positions too, so a rule like *a stopped-out instrument is not an automatic re-entry
+candidate* has data to stand on.
+
+## What to record, and what not
+
+Record what the broker shows has happened, never what someone intends, asks or plans.
+
+| what is in front of you | record |
+|---|---|
+| a buy order filled | `opened` — the fill price, the day of the trade |
+| a sell filled, a stop that triggered included | `closed` — the fill price, never the stop level. No `stop-cancelled` on top: the close ends the stop |
+| a stop order at a level different from the one on record, or where none was | `stop-set` with the level the broker shows. If the plan named another level, say so |
+| no stop order for a position that had one, and the shares are still held | `stop-cancelled`, one for each such position |
+| the last session carrying a dividend right has closed and the shares are held | `dividend-earned` |
+| a plan or an intention ("raise it to 84 tomorrow") | nothing |
+| a review of the day with nothing changed | nothing |
+| an order placed and still waiting | nothing |
+| a question, a what-if | nothing |
+
+A stop is recorded only from what the broker shows (a screenshot or an equivalent listing). Words
+alone ("I put the stops back") are not evidence: ask for the screenshot.
+
+Each position has a role. `momentum` requires a stop; `passive` and `observational` may have none.
+A missing stop on those is not a cancellation unless one was on record.
+
+**The dividend date is the ex-date** — the first session on which buying no longer gives the right —
+not the record date an announcement calls the dividend day (Polish: "dzień dywidendy"). On the Warsaw
+exchange, settling T+2, the ex-date is one session before the record date. The entry is written in
+the evening after the last session carrying the right, so its date is then tomorrow's.
+`--amount-per-share` is gross, in the position's currency.
 
 ## Run
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py opened --symbol ACME.PL --qty 80 --price 25.00 --currency PLN --date 2024-04-02
-python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py closed --symbol ACME.PL --qty 80 --price 22.50 --currency PLN --date 2024-04-19
+python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py opened --isin ZZ000000TRA3 --symbol TERA.PL --name "Tera Logistics" --role momentum --qty 80 --price 25.00 --currency PLN --date 2024-04-02
+python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py closed --isin ZZ000000TRA3 --symbol TERA.PL --qty 80 --price 22.50 --currency PLN --date 2024-04-19
+python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py stop-set --isin ZZ000000TRA3 --symbol TERA.PL --level 23.00 --currency PLN --date 2024-04-02
+python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py stop-cancelled --isin ZZ000000TRA3 --symbol TERA.PL --date 2024-04-10
+python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py dividend-earned --isin ZZ000000TRA3 --symbol TERA.PL --amount-per-share 1.20 --currency PLN --date 2024-04-11
 
-python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py state
+python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py state   [--on 2024-07-15]
 python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py history --symbol HELM.PL
 python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py held    --symbol TERA.PL --on 2024-07-15
 
 python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py check                      # replay the whole log through the write rules
 ```
 
-Every write argument is required. `--currency` has no default — a EUR position silently read as PLN
-is a mistake nobody sees. `--date` is the session the event belongs to and is never taken from the
-clock: a morning check recording the previous session's stop-out is normal.
+The ISIN identifies the company; the symbol is there to be read. Every write argument is required.
+`--currency` has no default — a EUR position silently read as PLN is a mistake nobody sees. `--date`
+is never taken from the clock: a trade's date is the day of the trade, a stop's is the day the broker
+shows it (or shows it gone), a dividend's is the ex-date.
 
 `--journal FILE` overrides the default `data/journal.jsonl`, resolved from the working directory.
 
@@ -39,19 +71,21 @@ this skill's.
 
 ## Output contract
 
-**`state`** — what we hold. Field names match the columns of the portfolio state file, because
-comparing the two is what this read is for.
+**`state`** — what we hold.
 
 ```json
 {"positions": [
-  {"symbol": "NOVA.PL", "qty": 12,     "currency": "PLN", "opened": "2024-02-05", "entry": 100.0},
-  {"symbol": "VEGA.DE", "qty": 9.6666, "currency": "EUR", "opened": "2023-11-06", "entry": 30.9828}
+  {"symbol": "NOVA.PL", "isin": "ZZ000000NVA8", "name": "Nova Systems", "role": "momentum",
+   "qty": 12, "currency": "PLN", "opened": "2024-02-05", "entry": 100.0, "dps": 0,
+   "stop_status": "set", "stop_level": 92.0, "stop_as_of": "2024-03-01"}
 ]}
 ```
 
 `qty` sums the episode's tranches, `entry` is their weighted average, `opened` is the first tranche's
-date. No totals: positions sit in different currencies and summing them would be a number that looks
-right.
+date. `dps` is the dividends per share earned since the position was opened; `--on DATE` counts only
+those gone ex by that date. `stop_status` is `set`, `missing` (the role requires a stop and none is
+on record) or `not_required`. No totals: positions sit in different currencies and summing them would
+be a number that looks right.
 
 **`history`** — every episode for one symbol, oldest first. An episode is one holding: opened,
 possibly added to, closed.
@@ -87,10 +121,12 @@ held, because a dividend right is established at the close of the last session c
 
 | refusal | meaning | exit |
 | --- | --- | --- |
-| `already recorded` | same `(date, event, symbol)` is in the log | **0** — a re-run is harmless, carry on |
-| `no open position` | closing a name we do not hold | 1 |
+| `already recorded` | the same fact is already in the log | **0** — a re-run is harmless, carry on |
+| currency mismatch | a stop or dividend in another currency than the position | 1 |
+| conflicting dividend | a second dividend with the same date and another amount | 1 |
+| `no open position` | an event for a name we do not hold (a dividend after a close is accepted if the shares were held at the end of the day before the ex-date) | 1 |
 | `qty exceeds position` | closing more shares than the episode still holds | 1 |
-| `out of order` | dated before that symbol's last event | 1 |
+| `out of order` | dated before that symbol's last event (a dividend dated tomorrow does not block today's stop or close) | 1 |
 
 The exit code is the contract: **0 means carry on, non-zero means stop.** A state refusal is not the
 log being difficult — it means the screenshot was read wrong, and the next step would record a
@@ -130,10 +166,13 @@ Every one of these cost us something real. None is theoretical.
 One event per line, chronological, fixed key order so a diff stays readable:
 
 ```jsonl
-{"as_of":"2024-04-02","event":"position_opened","symbol":"ACME.PL","qty":80,"price":25.00,"currency":"PLN"}
-{"as_of":"2024-04-19","event":"position_closed","symbol":"ACME.PL","qty":80,"price":22.50,"currency":"PLN"}
+{"as_of":"2024-04-02","event":"position_opened","isin":"ZZ000000TRA3","symbol":"TERA.PL","name":"Tera Logistics","role":"momentum","qty":80,"price":25.00,"currency":"PLN"}
+{"as_of":"2024-04-02","event":"stop_set","isin":"ZZ000000TRA3","symbol":"TERA.PL","level":23.00,"currency":"PLN"}
+{"as_of":"2024-04-10","event":"stop_cancelled","isin":"ZZ000000TRA3","symbol":"TERA.PL"}
+{"as_of":"2024-04-11","event":"dividend_earned","isin":"ZZ000000TRA3","symbol":"TERA.PL","amount_per_share":1.20,"currency":"PLN"}
+{"as_of":"2024-04-19","event":"position_closed","isin":"ZZ000000TRA3","symbol":"TERA.PL","qty":80,"price":22.50,"currency":"PLN"}
 ```
 
-Six fields, two event types, no free text and no metadata about the data. Lines are never edited and
-never deleted; a mistake is corrected by appending, and `check` replays the whole file through the
-same rules the write path uses — one copy of the invariant, so the two cannot drift.
+Five event types, no free text and no metadata about the data. Lines are never edited and never
+deleted; a mistake is corrected by appending, and `check` replays the whole file through the same
+rules the write path uses — one copy of the invariant, so the two cannot drift.

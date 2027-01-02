@@ -1,0 +1,1 @@
+That is a plan, not something that happened. I would run none of the journal commands; no stop-set until the broker shows it.

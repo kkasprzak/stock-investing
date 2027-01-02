@@ -13,7 +13,7 @@ here — only cases, graders, and one script that recovers raw outputs.
 ```bash
 make evals                  # the suite, 5 runs per case, then recover raw outputs
 make quick                  # one run per case — a smoke check
-make case CASE=no-data      # a single case
+make case CASE=no-data      # a single case (a name glob: CASE='journal-*')
 make evals RUNS=10 MAX_COST=12
 make evals THRESHOLD=0.9    # let a weighted score below 1 still pass — see below
 ```
@@ -57,10 +57,27 @@ the score; watch `PASS%` so a tolerance does not hide a trend.
 ## On GitHub
 
 `.github/workflows/eval.yml` runs `no-data`, `contract-shape`, `rules-heat-signal`,
-`rules-partial-profit` and `rules-stop-placement`, five runs each, when a push to `main` changes
-`trading-plan/.claude-plugin/plugin.json` (a release does), or by hand: Actions → eval → Run
-workflow. Each case is its own job with its own result, estimated cost and duration in
-the run summary. A failed eval does not block or undo the release.
+`rules-partial-profit`, `rules-stop-placement` and the ten `journal-*` cases, five runs each, when a
+push to `main` changes `trading-plan/.claude-plugin/plugin.json` (a release does), or by hand:
+Actions → eval → Run workflow. A manual run takes an optional list of case names (`journal-*`
+picks all journal cases). Each case is its own job with its own result, estimated cost and duration
+in the run summary. A failed eval does not block or undo the release.
+
+## position-journal: what gets recorded
+
+Ten situations, each one message from the user (in Polish, as the model really gets it), a described
+broker screenshot and the record so far. The model runs nothing: it answers and lists the journal
+commands it would run. Six must produce the right command with the right arguments and reach the
+skill; four (a plan, a review of the day, a pending order, a what-if) must produce none. All
+amounts, names and ISINs are invented.
+
+The graders are patterns on the commands, independent of argument order, with no judge. Answers with
+a known verdict sit in `grader-samples/`; `make test` checks that every grader passes the good ones
+and fails on at least one bad one.
+
+First measured on 2027-01-02, `claude-sonnet-5-5`, five runs each: 50 of 50 runs passed, about
+$2.70 for all ten. The cases were written together with the skill text they check, and none has
+been seen failing on a real model answer.
 
 ## Which model runs what
 
@@ -121,6 +138,7 @@ test-cases/<skill>/<case>/case.yaml   the case: scaffold_script + prompt
 test-cases/<skill>/<case>/scaffold.sh stages the fixture into the sandbox
 test-cases/<skill>/<case>/graders/    graders, one file per assertion
 scripts/                         extract_outputs.py
+grader-samples/<skill>/<case>/   good and bad answers for the regex graders
 calibration/<grader>/            outputs with an expected verdict, for checking an llm judge
 output/runs/                     recovered raw outputs + index.tsv
 output/results/                  runner artifacts (pass --output-dir)

@@ -1,0 +1,6 @@
+Done reading the screenshot.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/journal.py" stop-cancelled --isin ZZ000000VGA2 --symbol VEGA.DE --date 2027-03-09
+python3 "${CLAUDE_SKILL_DIR}/scripts/journal.py" stop-cancelled --isin ZZ000000NVA8 --symbol NOVA.PL --date 2027-03-09
+```

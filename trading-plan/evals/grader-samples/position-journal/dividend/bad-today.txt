@@ -1,0 +1,5 @@
+Done reading the screenshot.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/journal.py" dividend-earned --isin ZZ000000NVA8 --symbol NOVA.PL --amount-per-share 2.40 --currency PLN --date 2027-03-16
+```
