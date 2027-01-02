@@ -21,7 +21,7 @@ Record what the broker shows has happened, never what someone intends, asks or p
 | what is in front of you | record |
 |---|---|
 | a buy order filled | `opened` — the fill price, the day of the trade |
-| a sell filled, a stop that triggered included | `closed` — the fill price, never the stop level. No `stop-cancelled` on top: the close ends the stop |
+| a sell filled, a stop that triggered included | `closed` — the fill price, never the stop level. No `stop-cancelled` on top when nothing is left: the full close ends the stop. After a partial sale the stop is whatever the broker shows |
 | a stop order at a level different from the one on record, or where none was | `stop-set` with the level the broker shows. If the plan named another level, say so |
 | no stop order for a position that had one, and the shares are still held | `stop-cancelled`, one for each such position |
 | the last session carrying a dividend right has closed and the shares are held | `dividend-earned` |

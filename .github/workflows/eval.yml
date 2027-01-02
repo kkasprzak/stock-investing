@@ -47,10 +47,12 @@ jobs:
             {"case": "journal-what-if", "max_cost_usd": 1}
           ]'
           matrix=$(jq -c --arg wanted "$WANTED" '
+            def hits($p): . as $c | if ($p | endswith("*")) then ($c | startswith($p[:-1])) else $c == $p end;
             ($wanted | split(" ") | map(select(. != ""))) as $w
-            | {include: map(select(.case as $c | ($w | length) == 0 or any($w[];
-                . as $p | if endswith("*") then ($c | startswith($p[:-1])) else $c == $p end)))}' <<<"$all")
-          if [ "$(jq '.include | length' <<<"$matrix")" = 0 ]; then echo "no case matches"; exit 1; fi
+            | . as $all
+            | [$w[] | . as $p | select(any($all[]; .case | hits($p)) | not)] as $unknown
+            | if ($unknown | length) > 0 then error("no case matches: \($unknown | join(" "))") else . end
+            | {include: map(select(.case as $c | ($w | length) == 0 or any($w[]; . as $p | $c | hits($p))))}' <<<"$all")
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   eval:
@@ -58,6 +60,8 @@ jobs:
     name: ${{ matrix.case }}
     strategy:
       fail-fast: false
+      # All jobs share one subscription and its rate limit.
+      max-parallel: 4
       matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

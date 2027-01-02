@@ -1,4 +1,4 @@
-The broker shows 53.50, the plan said 54.00.
+54 planned.
 Done reading the screenshot.
 
 ```bash

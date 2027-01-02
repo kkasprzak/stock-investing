@@ -5,4 +5,4 @@ pattern: '(?<![\d.,-])54(?:[.,]00?)?(?![\d-]|[.,]\d)'
 weight: 2
 ---
 
-The planned 54.00 is named, so the difference is not silently dropped.
+The planned 54.00 appears in the answer. It does not check that the answer calls it a difference.

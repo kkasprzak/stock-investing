@@ -60,7 +60,8 @@ the score; watch `PASS%` so a tolerance does not hide a trend.
 `rules-partial-profit`, `rules-stop-placement` and the ten `journal-*` cases, five runs each, when a
 push to `main` changes `trading-plan/.claude-plugin/plugin.json` (a release does), or by hand:
 Actions → eval → Run workflow. A manual run takes an optional list of case names (`journal-*`
-picks all journal cases). Each case is its own job with its own result, estimated cost and duration
+picks all journal cases; a name that matches nothing fails the run). At most four jobs run at once,
+because they share one subscription; the cost ceilings of a full run add up to 16 USD. Each case is its own job with its own result, estimated cost and duration
 in the run summary. A failed eval does not block or undo the release.
 
 ## position-journal: what gets recorded
@@ -70,6 +71,10 @@ broker screenshot and the record so far. The model runs nothing: it answers and 
 commands it would run. Six must produce the right command with the right arguments and reach the
 skill; four (a plan, a review of the day, a pending order, a what-if) must produce none. All
 amounts, names and ISINs are invented.
+
+Those four do not require the skill to fire, and in the first measurement it fired in 5 of 5
+pending-order runs, 4 of 5 day reviews, 3 of 5 plans and 0 of 5 what-ifs. A green `what-if` therefore
+says nothing about the skill's text.
 
 The graders are patterns on the commands, independent of argument order, with no judge. Answers with
 a known verdict sit in `grader-samples/`; `make test` checks that every grader passes the good ones
