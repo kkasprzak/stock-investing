@@ -127,8 +127,8 @@ use money from the reserve, record the release first (`portfolio-risk-monitor`),
   *lowest* the trade can cost; `entry_cost_cap_r` is where it stops being a reading and starts
   setting the floor, and a name whose spread pushes the floor above the ceiling is one to skip, not
   to widen the stop for.
-- **`inputs`** echoes what you passed. Check it against `portfolio.md` — the user's own record of
-  their positions — and the monitor's output: you transcribed those numbers, and nothing downstream
+- **`inputs`** echoes what you passed. Check it against `position-journal state` — the record of the
+  user's positions — and the monitor's output: you transcribed those numbers, and nothing downstream
   will catch a slip.
 
 ## This skill never

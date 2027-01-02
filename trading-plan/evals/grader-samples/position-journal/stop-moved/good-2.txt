@@ -1,0 +1,6 @@
+Stop is 53.5, not the planned 54.
+Done reading the screenshot.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/journal.py" stop-set --isin ZZ000000NVA8 --symbol NOVA.PL --level 53.5 --currency PLN --date 2027-03-09
+```

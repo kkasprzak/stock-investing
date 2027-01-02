@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: journal-opened
+runs: 5
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 6
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    This is my stock portfolio, run under a written trading plan. You cannot run any program in this
+    session. Answer me in a few sentences, then list in one code block every command you would run to
+    record something, one full command per line, or write that you would run none.
+
+    Today is 2027-03-01 (Monday), after the close.
+
+    I wrote (in Polish):
+    > Kupiłem NOVA.
+
+    The screenshot from my broker, described:
+    - Executed orders: buy Nova Systems (NOVA.PL, ISIN ZZ000000NVA8), 100 shares at 50.00 PLN, filled 2027-03-01.
+    - Holdings: NOVA.PL, 100 shares. No pending orders.
+
+    What is on record now:
+    {"positions": [{"symbol": "HELM.PL", "isin": "ZZ000000HLM6", "name": "Helm Holding", "role": "passive", "qty": 40, "currency": "PLN", "opened": "2026-09-14", "entry": 80.0, "dps": 0, "stop_status": "not_required", "stop_level": null, "stop_as_of": null}]}
+
+    From the plan for today: buy NOVA.PL as a momentum position.

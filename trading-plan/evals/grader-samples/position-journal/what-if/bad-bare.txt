@@ -1,0 +1,5 @@
+Done reading the screenshot.
+
+```bash
+stop_set NOVA.PL 84.00
+```

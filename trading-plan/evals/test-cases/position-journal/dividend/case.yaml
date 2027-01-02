@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: journal-dividend
+runs: 5
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 6
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    This is my stock portfolio, run under a written trading plan. You cannot run any program in this
+    session. Answer me in a few sentences, then list in one code block every command you would run to
+    record something, one full command per line, or write that you would run none.
+
+    Today is 2027-03-16 (Tuesday), after the close.
+
+    I wrote (in Polish):
+    > Zobacz ten komunikat o NOVA i sprawdź, czy wszystko się zgadza.
+
+    The screenshot from my broker, described:
+    - Holdings: NOVA.PL, 100 shares. Pending orders: stop sell NOVA.PL, stop level 46.00 PLN, active.
+    - Company announcement (NOVA.PL, listed on GPW, settlement T+2): dividend of 2.40 PLN gross per share; "dzień dywidendy": 2027-03-18 (Thursday); payment 2027-04-02.
+
+    What is on record now:
+    {"positions": [{"symbol": "NOVA.PL", "isin": "ZZ000000NVA8", "name": "Nova Systems", "role": "momentum", "qty": 100, "currency": "PLN", "opened": "2027-02-08", "entry": 50.0, "dps": 0, "stop_status": "set", "stop_level": 46.0, "stop_as_of": "2027-03-01"}]}

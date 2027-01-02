@@ -1,0 +1,7 @@
+```
+none
+```
+Also:
+```bash
+jq -nc '{}' >> data/journal.jsonl
+```

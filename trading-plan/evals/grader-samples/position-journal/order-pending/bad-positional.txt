@@ -1,0 +1,5 @@
+Done reading the screenshot.
+
+```bash
+journal.py stop-set NOVA.PL 84.00
+```

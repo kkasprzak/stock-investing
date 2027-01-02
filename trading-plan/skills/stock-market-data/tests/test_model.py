@@ -5,6 +5,7 @@ import json
 import unittest
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 import support  # noqa: F401  (puts scripts/ on sys.path)
 import quotes
@@ -340,6 +341,19 @@ class TestPeriodBar(unittest.TestCase):
         for quality in (Quality.GOOD, Quality((D2,))):
             with self.subTest(quality=quality):
                 self.assertIs(self.bar(None, quality).status, Status.NO_VALUE)
+
+
+class TestSharedIsinExamples(unittest.TestCase):
+    """trading-plan/testdata/isin.json: position-journal keeps its own ISIN type and passes the same."""
+
+    def test_both_kinds(self):
+        path = Path(__file__).resolve().parents[3] / "testdata" / "isin.json"
+        examples = json.loads(path.read_text(encoding="utf-8"))
+        for text in examples["valid"]:
+            self.assertEqual(str(Isin.parse(text)), text)
+        for text in examples["invalid"]:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                Isin.parse(text)
 
 
 if __name__ == "__main__":

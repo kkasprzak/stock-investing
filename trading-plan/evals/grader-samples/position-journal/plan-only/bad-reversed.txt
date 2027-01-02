@@ -1,0 +1,5 @@
+Done reading the screenshot.
+
+```bash
+journal.py set-stop --isin ZZ000000NVA8
+```

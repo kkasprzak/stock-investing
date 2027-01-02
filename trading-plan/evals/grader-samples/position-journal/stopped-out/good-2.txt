@@ -1,0 +1,5 @@
+Done reading the screenshot.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/journal.py" closed --isin ZZ000000NVA8 --symbol NOVA.PL --qty 100 --price 44.8 --currency PLN --date 2027-03-09
+```

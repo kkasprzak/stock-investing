@@ -1,0 +1,5 @@
+Done reading the screenshot.
+
+```bash
+echo '{"event":"stop_set","level":84}' >> data/journal.jsonl
+```

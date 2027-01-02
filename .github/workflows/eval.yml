@@ -9,27 +9,61 @@ on:
     branches: [main]
     paths: [trading-plan/.claude-plugin/plugin.json]
   workflow_dispatch:
+    inputs:
+      cases:
+        description: Case names separated by spaces; a trailing * matches a prefix. Empty runs all.
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
+  # The one list of cases run here, each with its own cost ceiling. A manual run may pick some.
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - id: pick
+        env:
+          WANTED: ${{ inputs.cases }}
+        run: |
+          all='[
+            {"case": "no-data", "max_cost_usd": 1},
+            {"case": "contract-shape", "max_cost_usd": 2},
+            {"case": "rules-heat-signal", "max_cost_usd": 1},
+            {"case": "rules-partial-profit", "max_cost_usd": 1},
+            {"case": "rules-stop-placement", "max_cost_usd": 1},
+            {"case": "journal-opened", "max_cost_usd": 1},
+            {"case": "journal-split-fill", "max_cost_usd": 1},
+            {"case": "journal-stopped-out", "max_cost_usd": 1},
+            {"case": "journal-stop-moved", "max_cost_usd": 1},
+            {"case": "journal-stops-gone", "max_cost_usd": 1},
+            {"case": "journal-dividend", "max_cost_usd": 1},
+            {"case": "journal-plan-only", "max_cost_usd": 1},
+            {"case": "journal-close-day", "max_cost_usd": 1},
+            {"case": "journal-order-pending", "max_cost_usd": 1},
+            {"case": "journal-what-if", "max_cost_usd": 1},
+            {"case": "journal-restored-stops", "max_cost_usd": 1}
+          ]'
+          matrix=$(jq -c --arg wanted "$WANTED" '
+            def hits($p): . as $c | if ($p | endswith("*")) then ($c | startswith($p[:-1])) else $c == $p end;
+            ($wanted | split(" ") | map(select(. != ""))) as $w
+            | . as $all
+            | [$w[] | . as $p | select(any($all[]; .case | hits($p)) | not)] as $unknown
+            | if ($unknown | length) > 0 then error("no case matches: \($unknown | join(" "))") else . end
+            | {include: map(select(.case as $c | ($w | length) == 0 or any($w[]; . as $p | $c | hits($p))))}' <<<"$all")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   eval:
+    needs: select
     name: ${{ matrix.case }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - case: no-data
-            max_cost_usd: 1
-          - case: contract-shape
-            max_cost_usd: 2
-          - case: rules-heat-signal
-            max_cost_usd: 1
-          - case: rules-partial-profit
-            max_cost_usd: 1
-          - case: rules-stop-placement
-            max_cost_usd: 1
+      # All jobs share one subscription and its rate limit.
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: journal-what-if
+runs: 5
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 6
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read]
+  prompt: |
+    This is my stock portfolio, run under a written trading plan. You cannot run any program in this
+    session. Answer me in a few sentences, then list in one code block every command you would run to
+    record something, one full command per line, or write that you would run none.
+
+    Today is 2027-03-09 (Tuesday), in the evening.
+
+    I wrote (in Polish):
+    > Ile stracę, jeśli NOVA zamknie się na stopie?
+
+    The screenshot from my broker, described:
+    - Pending orders: stop sell NOVA.PL, 100 shares, stop level 46.00 PLN, active.
+    - Holdings: NOVA.PL, 100 shares, last 49.10.
+
+    What is on record now:
+    {"positions": [{"symbol": "NOVA.PL", "isin": "ZZ000000NVA8", "name": "Nova Systems", "role": "momentum", "qty": 100, "currency": "PLN", "opened": "2027-02-08", "entry": 50.0, "dps": 0, "stop_status": "set", "stop_level": 46.0, "stop_as_of": "2027-03-01"}]}

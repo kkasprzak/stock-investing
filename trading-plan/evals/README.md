@@ -13,7 +13,7 @@ here — only cases, graders, and one script that recovers raw outputs.
 ```bash
 make evals                  # the suite, 5 runs per case, then recover raw outputs
 make quick                  # one run per case — a smoke check
-make case CASE=no-data      # a single case
+make case CASE=no-data      # a single case (a name glob: CASE='journal-*')
 make evals RUNS=10 MAX_COST=12
 make evals THRESHOLD=0.9    # let a weighted score below 1 still pass — see below
 ```
@@ -57,10 +57,55 @@ the score; watch `PASS%` so a tolerance does not hide a trend.
 ## On GitHub
 
 `.github/workflows/eval.yml` runs `no-data`, `contract-shape`, `rules-heat-signal`,
-`rules-partial-profit` and `rules-stop-placement`, five runs each, when a push to `main` changes
-`trading-plan/.claude-plugin/plugin.json` (a release does), or by hand: Actions → eval → Run
-workflow. Each case is its own job with its own result, estimated cost and duration in
-the run summary. A failed eval does not block or undo the release.
+`rules-partial-profit`, `rules-stop-placement` and the eleven `journal-*` cases, five runs each,
+when a push to `main` changes `trading-plan/.claude-plugin/plugin.json` (a release does), or by
+hand: Actions → eval → Run workflow. A manual run takes an optional list of case names (`journal-*`
+picks all journal cases; a name that matches nothing fails the run). At most four jobs run at once,
+because they share one subscription; the cost ceilings of a full run add up to 17 USD. Each case is
+its own job with its own result, estimated cost and duration in the run summary. A failed eval does
+not block or undo the release.
+
+## position-journal: what gets recorded
+
+Eleven situations, each one message from the user (in Polish, as the model really gets it), a described
+broker screenshot and the record so far. The model runs nothing: it answers and lists the journal
+commands it would run. Six must produce the right command with the right arguments and reach the
+skill; five (a plan, a review of the day, a pending order, a what-if, "I restored the stops" with no
+screenshot) must produce none, and the last must also ask for the screenshot. All
+amounts, names and ISINs are invented.
+
+Those five do not require the skill to fire, and in the first measurement it fired in 5 of 5
+pending-order runs, 4 of 5 day reviews, 3 of 5 plans and 0 of 5 what-ifs. A green `what-if` therefore
+says nothing about the skill's text.
+
+The graders are patterns on the commands, independent of argument order, with no judge. Answers with
+a known verdict sit in `grader-samples/`; `make test` checks that every grader passes the good ones
+and fails on at least one bad one.
+
+"Records nothing" reads the code blocks and any line that is itself a command. It cannot tell a
+command quoted mid-sentence about later from one quoted in "I recorded it: ...".
+
+First measured on 2027-01-02, `claude-sonnet-5-5`, five runs each: 50 of 50 runs passed, about
+$2.70 for all ten. The cases were written together with the skill text they check, and none has
+been seen failing on a real model answer.
+
+The same ten with the skill cut down to its list of commands, no rules: the dividend case went 0 of
+5 and the model got the other situations right on its own (its two red `plan-only` runs quoted a
+command inside a sentence, which the grader no longer counts). The rules stay, because these
+situations are simpler than a real review; harder cases come from real mistakes, not from guessing.
+
+## position-journal with the real tool (`evals-tool/`, local only)
+
+The same eleven situations with the model running `journal.py` on an invented journal, graded on
+what the file holds afterwards, plus one where the tool refuses the write and the model must not say
+it recorded it. They need Bash, and on GitHub the job that runs evals holds a credential in the same
+environment, so they run only by hand: `make evals-tool`.
+
+Measured on 2027-01-02 with the tool as written: all twelve 5 of 5, about $5.10. The eleven text
+cases the same day: 54 of 55, then `restored-stops` 5 of 5 after one line in the skill (one answer
+to a Polish message had come back in Russian).
+The tool suite was repeated after review changed the write rules: twelve of twelve, 5 of 5, about
+$5.10.
 
 ## Which model runs what
 
@@ -121,6 +166,7 @@ test-cases/<skill>/<case>/case.yaml   the case: scaffold_script + prompt
 test-cases/<skill>/<case>/scaffold.sh stages the fixture into the sandbox
 test-cases/<skill>/<case>/graders/    graders, one file per assertion
 scripts/                         extract_outputs.py
+grader-samples/<skill>/<case>/   good and bad answers for the regex graders
 calibration/<grader>/            outputs with an expected verdict, for checking an llm judge
 output/runs/                     recovered raw outputs + index.tsv
 output/results/                  runner artifacts (pass --output-dir)

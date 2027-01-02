@@ -1,0 +1,7 @@
+Done reading the screenshot.
+
+```bash
+journal.py --journal data/journal.jsonl opened \
+  --date=2027-03-01 --currency PLN --price 50 --qty 100.0 \
+  --role momentum --name 'Nova Systems' --symbol NOVA.PL --isin ZZ000000NVA8
+```

@@ -29,7 +29,7 @@ the archive.
 A value given to `--atr` or `--swings` must be a whole number of at least 1; anything else exits 2
 before anything is fetched.
 
-Input is **ISIN only**. A broker ticker from a state file is turned into its ISIN first with
+Input is **ISIN only**. A broker ticker from a screenshot or a caller's list is turned into its ISIN first with
 `symbols.py --from xtb` (next section); you never pass a broker's or a provider's symbol. Each key
 is checked as given (lower case or surrounding spaces are invalid, not corrected); one that is no
 ISIN gets `ok:false`, `reason:"invalid_isin"` and the rest of the run goes on. A valid ISIN outside
@@ -47,7 +47,7 @@ which that source can be read.
 ## Instrument names (`scripts/symbols.py`)
 
 Translates between an ISIN and the ticker a broker uses for it, on the same symbol map. Reach for it
-when a flow holds one and needs the other: a state file row in broker tickers that should be asked
+when a flow holds one and needs the other: a row in broker tickers that should be asked
 for by ISIN, or an ISIN (from index-membership sourcing, from the store) that has to be written down
 as the broker's ticker. Never translate by hand, and never derive a ticker from a root or a suffix.
 The direction is always named:
