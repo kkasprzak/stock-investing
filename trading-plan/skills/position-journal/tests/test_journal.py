@@ -641,6 +641,38 @@ class TestDividends(JournalCase):
         self.assertEqual(self.dps(), 0)
 
 
+class TestStateOnADate(JournalCase):
+    """`state --on D` is the portfolio as it stood when D ended."""
+
+    def setUp(self):
+        super().setUp()
+        self.given(opened("2024-04-02", "ACME.PL", 80, 25.00), stop("2024-04-02", "ACME.PL", 23.00),
+                   opened("2024-05-06", "HELM.PL", 10, 80.00), stop("2024-05-08", "ACME.PL", 24.00),
+                   closed("2024-06-03", "ACME.PL", 80, 27.00))
+
+    def on(self, text):
+        return {p["symbol"]: p for p in journal.state(self.events(), day(text))["positions"]}
+
+    def test_a_position_opened_later_is_not_there(self):
+        self.assertEqual(list(self.on("2024-05-03")), ["ACME.PL"])
+
+    def test_a_position_closed_later_is_there(self):
+        self.assertEqual(list(self.on("2024-05-31")), ["ACME.PL", "HELM.PL"])
+        self.assertEqual(self.on("2024-05-31")["ACME.PL"]["qty"], 80)
+
+    def test_the_stop_is_the_one_of_that_day(self):
+        p = self.on("2024-05-07")["ACME.PL"]
+        self.assertEqual((p["stop_level"], p["stop_as_of"]), (23.0, "2024-04-02"))
+
+    def test_an_add_on_made_later_does_not_count(self):
+        self.given(opened("2024-07-01", "HELM.PL", 10, 90.00))
+        p = self.on("2024-06-28")["HELM.PL"]
+        self.assertEqual((p["qty"], p["entry"]), (10, 80.0))
+
+    def test_without_a_date_it_is_everything_recorded(self):
+        self.assertEqual([p["symbol"] for p in journal.state(self.events())["positions"]], ["HELM.PL"])
+
+
 # --- types -------------------------------------------------------------------
 
 class TestTypes(unittest.TestCase):

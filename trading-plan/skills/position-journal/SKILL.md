@@ -85,8 +85,9 @@ this skill's.
 ```
 
 `qty` sums the episode's tranches, `entry` is their weighted average, `opened` is the first tranche's
-date. `dps` is the dividends per share earned since the position was opened; `--on DATE` counts only
-those gone ex by that date. `stop_status` is `set`, `missing` (the role requires a stop and none is
+date. `dps` is the dividends per share earned since the position was opened. `--on DATE` gives the
+portfolio as it stood when that day ended — positions, stops and dividends from events dated up to
+it; without it, everything recorded counts. `stop_status` is `set`, `missing` (the role requires a stop and none is
 on record) or `not_required`. No totals: positions sit in different currencies and summing them would
 be a number that looks right.
 
@@ -110,7 +111,8 @@ Two episodes mean a re-entry. A company never held returns `{"isin": "...", "sym
 ```
 
 A count, not a yes/no: entitlement is per share, and a bare `true` invites multiplying by the
-position's *current* size. Inclusive at both ends — on the day of a sale the shares sold still count.
+position's *current* size. Inclusive at both ends — on the day of a sale the shares sold still count,
+unlike `state --on`, which shows the end of that day.
 That is not the test for a dividend, which is paid on the shares held when the day before the ex-date
 ended; `dividend-earned` applies that test itself.
 
@@ -188,6 +190,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/journal.py convert --journal data/journal.js
 {"NOVA.PL": {"isin": "ZZ000000NVA8", "name": "Nova Systems", "role": "momentum"}}
 ```
 
+The mapping gives one role per symbol, so after a re-entry both holdings carry the same one.
 The mapping must cover every symbol in the file, closed positions included. The ISINs and roles are
 the user's to give; do not guess them.
 

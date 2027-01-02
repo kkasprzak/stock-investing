@@ -69,7 +69,7 @@ Where each number comes from:
 
 | field | source |
 | --- | --- |
-| `qty` `entry` `dps` | `trading-plan:position-journal` `state`; `dps` only as far as the stop beside it reflects it (`references/corporate-actions.md`) |
+| `qty` `entry` `dps` | `trading-plan:position-journal` `state`; `dps` is what is due; a dividend not yet gone ex only once the stop reflects it (`references/corporate-actions.md`) |
 | `stop` | the **live** pending stop from the account read — on drift the risk is the level in the market, not ours |
 | `price` | last **closed** close from the market-data layer, never a forming candle |
 | `atr` | Wilder ATR on that same interval, from the market-data layer — **never computed here** |
